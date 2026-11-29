@@ -34,6 +34,16 @@ button.pri{background:var(--f);border-color:var(--f);color:var(--bg)}
 .players label{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--mute)}
 .players input{flex:1}
 .scroll{overflow-x:auto;padding-bottom:8px}
+.swipe{scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.swipe::-webkit-scrollbar{display:none}
+.swipe .col{scroll-snap-align:start}
+#laneScroll{scroll-padding-left:96px}
+.swipe[data-snap=".col"]{scroll-padding-left:40px}
+.lanes .lh,.lanes .brk{scroll-snap-align:start}
+.swnav{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 0}
+.swnav[hidden]{display:none}
+.swnav>button{width:44px;min-height:44px;padding:0;font-size:22px;border-radius:50%}
+.tpPage .swnav,body.mob .swnav{display:none!important}
 .track{position:relative;display:flex;gap:28px;width:max-content;padding-top:4px}
 .track>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .col{display:flex;flex-direction:column;justify-content:space-around;gap:18px;width:272px}
@@ -81,7 +91,7 @@ button.pri{background:var(--f);border-color:var(--f);color:var(--bg)}
 .sched li.brk .t{font-size:18px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;background:var(--panel)}
 .seg button{border:0;background:transparent;min-height:40px}
-.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px rgb(0 0 0/.12);color:var(--f)}
+.seg button[aria-pressed=true]{background:var(--f);color:var(--bg);box-shadow:0 1px 3px rgb(0 0 0/.18);font-weight:800}
 .lanes{display:grid;width:max-content;border-top:1px solid var(--line)}
 .lanes>*{padding:12px 14px;border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
 .lanes .lab{position:sticky;left:0;z-index:2;background:var(--bg);font-weight:800;color:var(--ink);font-size:20px;line-height:1.1;white-space:nowrap;border-left:0;display:flex;align-items:center}
@@ -122,24 +132,80 @@ select:focus-visible{outline:2px solid var(--f);outline-offset:1px}
 .card.live{box-shadow:0 0 0 3px var(--amber)}
 .card.live.due{box-shadow:0 0 0 3px var(--amber),0 0 0 6px var(--f)}
 .card.live .ch{background:var(--ambg);color:var(--amber);border-bottom-color:var(--amber)}
+.card.fin .ch{background:var(--c);color:var(--bg);border-bottom-color:var(--c)}
+.card.fin{border-width:2px}
+.card.fin .tm{display:none}
+.card.fin .ch::after{content:"Completed";font-size:12px;font-weight:800;padding:4px 10px;border-radius:12px;border:1.5px solid currentColor;white-space:nowrap}
+.fintag{display:none;margin:0 0 6px;font-size:13px;font-weight:800;color:var(--ink)}
+.fintag.on{display:none}
+.fintag.on::before{content:"✓";font-weight:800}
+.sched .m .fn{color:var(--mute);font-weight:800}
 .livetag{display:none;margin:0 0 6px;font-size:13px;font-weight:800;color:var(--amber)}
-.livetag.on{display:flex;align-items:center;gap:6px}
+.livetag.on{display:none}
 .livetag.on::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 .sched .m .lv{color:var(--amber);font-weight:800}
 .duetag{display:none;margin:0 0 6px;font-size:13px;font-weight:800;color:var(--f)}
-.duetag.on{display:block}
+.duetag.on{display:none}
 .nowbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 12px}
 .nowbar p{margin:0;font-weight:600}
 [hidden]{display:none!important}
+#thm .i-dark,#thm .i-light{display:none}
+#thm[data-t=dark] .i-auto,#thm[data-t=light] .i-auto{display:none}
+#thm[data-t=dark] .i-dark,#thm[data-t=light] .i-light{display:inline}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:65;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--f);background:var(--f);color:var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgb(0 0 0/.28)}
+.fab svg{width:24px;height:24px}
+.fab:hover{filter:brightness(1.08)}
+.fab[aria-pressed=true]{background:var(--bg);color:var(--f)}
+body{padding-bottom:84px}
+.popbox{border:1px solid light-dark(transparent,#5b6568)}
+.focusbtn{display:inline-flex;align-items:center;gap:8px;margin-left:12px;vertical-align:middle;border-radius:20px;border-color:var(--f);color:var(--f);background:var(--bg);font-weight:800}
+.focusbtn svg{width:18px;height:18px}
+.focusbtn:hover{background:var(--f);color:var(--bg)}
+body.mob .focusbtn{margin:10px 0 0;width:100%;justify-content:center}
+.fx{position:fixed;inset:0;z-index:75;background:rgb(0 0 0/.45);display:flex;align-items:center;justify-content:center;padding:12px}
+.fxbox{background:var(--bg);border:1px solid light-dark(transparent,#5b6568);border-radius:16px;width:min(600px,100%);max-height:calc(100vh - 24px);display:flex;flex-direction:column;box-shadow:0 10px 40px rgb(0 0 0/.35);overflow:hidden}
+.fxhead{display:flex;align-items:flex-start;gap:12px;padding:16px 18px 8px}
+.fxhead>div{flex:1}.fxhead h2{margin:0;font-size:20px}.fxhead p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.fxhead button{width:40px;min-height:40px;padding:0;font-size:16px}
+.fxtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;flex:1;outline:none}
+.fxtrack::-webkit-scrollbar{display:none}
+.fxtrack{position:relative;padding-inline:9%;gap:0;scroll-padding-inline:9%}
+.fxslide{flex:0 0 82%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always;padding:8px 8px 10px;overflow-y:auto;display:flex;flex-direction:column;align-items:center;transition:transform .25s ease,opacity .25s ease;transform:scale(.88);opacity:.5;transform-origin:center}
+.fxslide.cur{transform:none;opacity:1}
+@media(prefers-reduced-motion:reduce){.fxslide{transition:none}}
+.fxslide:not(.cur) *{pointer-events:none}
+.fxslide .fxlab{align-self:stretch;margin:0 0 10px;font-size:14px;font-weight:800}
+.fxslide .fxlab.live{color:var(--amber)}.fxslide .fxlab.late{color:var(--l)}.fxslide .fxlab.next{color:var(--f)}.fxslide .fxlab.done{color:var(--w)}
+.fxslide>[id^=k]{width:min(440px,100%)}
+.fxnav{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 14px 14px}
+.fxnav button{width:44px;padding:0;font-size:22px;border-radius:50%}
+.fxdots{display:flex;gap:8px}
+.fxdots button{width:12px;height:12px;min-height:0;padding:0;border-radius:50%;border:0;background:var(--line)}
+.fxdots button[aria-current=true]{background:var(--f);width:26px;border-radius:6px}
+.tpBack{position:fixed;inset:0;z-index:70;background:rgb(0 0 0/.3);opacity:0;transition:opacity .28s}
+.tpBack.open{opacity:1}
+.tp{position:fixed;top:0;right:0;bottom:0;z-index:71;width:min(440px,92vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgb(0 0 0/.25);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .28s ease}
+.tp.open{transform:none}
+@media(prefers-reduced-motion:reduce){.tp,.tpBack{transition:none}}
+.tpHead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.tpHead b{font-size:18px}.tpHead span{color:var(--mute);font-size:13px;flex:1}
+.tpHead button{min-height:40px;width:40px;padding:0;font-size:16px}
+.tpInner{position:relative;flex:1;margin:12px;overflow:hidden;cursor:zoom-in;border-radius:8px;background:var(--bg);outline:1px solid var(--line)}
+.tpPage{background:var(--bg);pointer-events:none;transform-origin:0 0}
+.tpPage .scroll{overflow:visible!important}
+.tpPage .band{margin-left:0!important;margin-right:0!important}
+.tpView{position:absolute;border:2px solid var(--f);background:color-mix(in srgb,var(--f) 12%,transparent);border-radius:3px;pointer-events:none}
 .titlerow{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .icons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;flex:none}
 body.mob .icons{max-width:104px}
 @media(max-width:600px){.icons{max-width:104px}}
-.pop{position:fixed;inset:0;z-index:50;background:rgb(0 0 0/.35);display:flex;align-items:center;justify-content:center;padding:16px}
+.pop{position:fixed;inset:0;z-index:80;background:rgb(0 0 0/.35);display:flex;align-items:center;justify-content:center;padding:16px}
 .popbox{background:var(--bg);color:var(--ink);border-radius:14px;padding:22px 24px;max-width:440px;width:100%;box-shadow:0 10px 40px rgb(0 0 0/.3)}
-.rec{display:block;width:100%;min-height:40px;border:0;border-top:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-radius:0;background:transparent;color:var(--c);font-size:14px;font-weight:800}
-.rec:hover{background:color-mix(in srgb,var(--c) 10%,transparent)}
-.rec:disabled{color:var(--mute);font-weight:400;cursor:default;background:transparent}
+.rec{display:flex;align-items:center;justify-content:center;width:fit-content;max-width:calc(100% - 20px);min-height:34px;margin:8px auto 10px;padding:0 16px;border:1.5px solid var(--c);border-radius:20px;background:var(--bg);color:var(--c);font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec:hover:not(:disabled){background:var(--c);color:var(--bg)}
+.card>.rec{display:flex}
+.card{display:flex;flex-direction:column}
+.rec:disabled{color:var(--mute);border-color:var(--line);font-weight:600;cursor:default;background:transparent;opacity:1}
 .bdbox{max-width:460px;max-height:calc(100vh - 32px);overflow:auto}
 .bdsub{margin:0 0 10px!important}
 .bdbox fieldset{border:0;padding:0;margin:0 0 12px}
@@ -240,10 +306,25 @@ body.mob .note{font-size:14px}
     <button id="openJson" class="mobbtn" aria-label="Open a saved JSON file" title="Open saved file"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M1.8 13V3.2h4l1.5 1.6h5.4V7"/><path d="M1.8 13l2.2-6h10.2l-2.2 6z"/></svg></button>
     <input type="file" id="fileIn" accept=".json,application/json" hidden>
     <button id="prt" class="mobbtn" aria-label="Download PDF" title="Download PDF"><svg class="pdfi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8.5L19 7v14.5H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14.5 2.5V7H19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><rect x="2.5" y="11" width="15" height="8" rx="1.5" fill="currentColor"/><text x="10" y="17.3" text-anchor="middle" font-size="6.4" font-weight="800" font-family="Figtree,Arial,sans-serif" fill="var(--bg)">PDF</text></svg></button>
+    <button id="thm" class="mobbtn" aria-label="Theme: automatic" title="Theme: automatic"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="i-auto"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></g><g class="i-dark"><path d="M13 9.8A5.5 5.5 0 1 1 6.2 3 4.3 4.3 0 0 0 13 9.8z"/></g><g class="i-light"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></g></svg></button>
     <button id="mob" class="mobbtn" aria-pressed="false" aria-label="Mobile layout" title="Mobile layout"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 12h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
     </div>
   </div>
 </header>
+<button id="thumb" class="fab" aria-pressed="false" aria-label="Overview of the whole page" title="Overview of the whole page"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button>
+<div class="fx" id="fx" hidden>
+  <div class="fxbox" role="dialog" aria-modal="true" aria-labelledby="fxT">
+    <div class="fxhead"><div><h2 id="fxT">Focus</h2><p id="fxSub"></p></div><button id="fxClose" aria-label="Close focus view">✕</button></div>
+    <div class="fxtrack" id="fxTrack" tabindex="0" aria-label="Match cards, swipe to move between them"></div>
+    <div class="fxnav"><button id="fxPrev" aria-label="Previous match">‹</button><div class="fxdots" id="fxDots"></div><button id="fxNext" aria-label="Next match">›</button></div>
+  </div>
+</div>
+<div class="tpBack" id="tpBack" hidden></div>
+<aside class="tp" id="tp" hidden aria-label="Whole page overview">
+  <div class="tpHead"><b>Whole page</b><span>Tap any part to go there</span><button id="tpClose" aria-label="Close overview">✕</button></div>
+  <div class="tpInner" id="tpInner"><div></div></div>
+  <div class="tpView" id="tpView"></div>
+</aside>
 <div id="bd" class="pop" hidden><form class="popbox bdbox" id="bdForm" role="dialog" aria-modal="true" aria-labelledby="bdT">
   <h2 id="bdT">Record board</h2>
   <p class="bdsub" id="bdSub"></p>
@@ -262,7 +343,7 @@ body.mob .note{font-size:14px}
       <div class="step"><button type="button" data-step="bdTR" data-d="-1" aria-label="One fewer">−</button><input id="bdTR" type="number" min="1" max="99" inputmode="numeric"><button type="button" data-step="bdTR" data-d="1" aria-label="One more">+</button></div></div>
   </div>
   <div class="bdres" id="bdRes" aria-live="polite"></div>
-  <div class="popbtns"><button type="button" id="bdClear">Clear board</button><button type="button" id="bdCancel">Cancel</button><button type="submit" class="pri" id="bdSave">Save board</button></div>
+  <div class="popbtns"><button type="button" id="bdClear">Clear board</button><button type="button" id="bdCancel">Cancel</button><button type="button" class="pri" id="bdSave">Save board</button></div>
 </form></div>
 <div id="pop" class="pop" hidden><div class="popbox" role="alertdialog" aria-modal="true" aria-labelledby="popT" aria-describedby="popB"><h2 id="popT"></h2><p id="popB"></p><div class="popbtns" id="popBtns"></div></div></div>
 
@@ -291,6 +372,7 @@ body.mob .note{font-size:14px}
     <button id="vb" aria-pressed="true">Bracket</button>
     <button id="vt" aria-pressed="false">Time lanes</button>
   </div>
+  <button id="focusBtn" class="focusbtn"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 5.5V3a1 1 0 0 1 1-1h2.5M10.5 2H13a1 1 0 0 1 1 1v2.5M14 10.5V13a1 1 0 0 1-1 1h-2.5M5.5 14H3a1 1 0 0 1-1-1v-2.5"/><circle cx="8" cy="8" r="2.2"/></svg>Focus</button>
   <span class="pace" id="pace" role="status"></span>
   <div class="filt">
     <label class="f">Highlight Team<select id="team"></select></label>
@@ -302,18 +384,18 @@ body.mob .note{font-size:14px}
 <section class="band" style="padding-top:0" id="laneView" hidden>
   <h2>Matches by time</h2>
   <div class="nowbar"><p id="nowtxt" role="status"></p><button id="jump">Jump to now</button></div>
-  <div class="scroll" id="laneScroll"><div class="lanes" id="lanes"></div></div>
+  <div class="scroll swipe" id="laneScroll" data-snap=".lh" data-pad="96"><div class="lanes" id="lanes"></div></div><div class="swnav" hidden><button class="swp" aria-label="Previous">‹</button><div class="fxdots swdots"></div><button class="swn" aria-label="Next">›</button></div>
   <p class="note">Each column is a time slot; Board 1 runs across the top row and Board 2 below.</p>
 </section>
 
 <section class="band bv" style="padding-top:0">
   <h2 class="kw">Winners bracket</h2>
-  <div class="scroll"><div class="track" id="wb"></div></div>
+  <div class="scroll swipe" data-snap=".col" data-pad="40"><div class="track" id="wb"></div></div><div class="swnav" hidden><button class="swp" aria-label="Previous">‹</button><div class="fxdots swdots"></div><button class="swn" aria-label="Next">›</button></div>
 </section>
 
 <section class="band bv" style="padding-top:0">
   <h2 class="kl">Losers bracket</h2>
-  <div class="scroll"><div class="track" id="lb"></div></div>
+  <div class="scroll swipe" data-snap=".col" data-pad="40"><div class="track" id="lb"></div></div><div class="swnav" hidden><button class="swp" aria-label="Previous">‹</button><div class="fxdots swdots"></div><button class="swn" aria-label="Next">›</button></div>
 </section>
 
 <section class="band" style="padding-top:0">
@@ -406,12 +488,13 @@ const srcText = src => src[0]==="s" ? pname(src[1]) : (src[0]==="w"?"Winner of "
 
 // ---- build cards once
 let CARDS = {};
+let FX = [];
 function card(id){
   const [b] = M[id];
   const rows = [0,1].map(r=>`<div class="row g6" id="r${id}-${r}"><span class="sd"></span><span class="nm"></span>${
     [0,1,2].map(k=>`<input readonly tabindex="-1" aria-label="${mname(id)} team ${r+1} ${["board 1","board 2","tie-break"][k]} score (use Record board to change)" data-id="${id}" data-r="${r}" data-k="${k}" value="${esc(sc(id,r,k))}">`).join("")
   }<output></output></div>`).join("");
-  return `<div id="k${id}"><p class="duetag" id="due${id}"></p><p class="livetag" id="live${id}"></p><div class="card ${b}" id="c${id}"><div class="ch"><div><b>${mname(id)}</b><span class="when"></span></div><button class="tm" data-tm="${id}"></button></div>
+  return `<div id="k${id}"><p class="duetag" id="due${id}"></p><p class="livetag" id="live${id}"></p><p class="fintag" id="fin${id}"></p><div class="card ${b}" id="c${id}"><div class="ch"><div><b>${mname(id)}</b><span class="when"></span></div><button class="tm" data-tm="${id}"></button></div>
     <div class="g6 hdr"><span></span><span>Player</span><span>B1</span><span>B2</span><span>TB</span><span>Total</span></div>${rows}<button class="rec" data-rec="${id}">Record board</button></div>
     <p class="cap" id="cap${id}"></p></div>`;
 }
@@ -472,6 +555,9 @@ function update(){
     const st = liveState(id), on = !!st;
     $("c"+id).classList.toggle("live", on);
     const tag = $("live"+id); tag.classList.toggle("on", on); tag.textContent = on ? `In progress · ${st}` : "";
+    const r = R[id], done = r.win!=null, ft = $("fin"+id);
+    $("c"+id).classList.toggle("fin", done); ft.classList.toggle("on", done);
+    ft.textContent = done ? `Finished · ${pname(r.seeds[r.win])} won ${total(id,r.win)}–${total(id,1-r.win)}${(S.end||{})[id]?" (time up)":""}` : "";
   }
   const ch = R[14].win!=null ? pname(R[14].seeds[R[14].win]) : null;
   $("champ").textContent = ch || "Decided by the grand final"; $("champ").classList.toggle("tbd", !ch);
@@ -499,7 +585,7 @@ function update(){
     : `<li><span class="t">${hm(row.a)}–${hm(row.b)}</span><div class="m">${row.ids.map((id,j)=>{
         const r=R[id], who=[0,1].map(i=>r.seeds[i]!=null?pname(r.seeds[i]):"TBD").map(esc).join(" v ");
         const res = r.win!=null ? ` · ${esc(pname(r.seeds[r.win]))} won ${total(id,r.win)}–${total(id,1-r.win)}` : "";
-        const lv = liveState(id) ? ` · <span class="lv">In progress</span>` : "";
+        const lv = liveState(id) ? ` · <span class="lv">In progress</span>` : r.win!=null ? ` · <span class="fn">Finished</span>` : "";
         return `<p><b>Board ${j+1}</b><a href="#c${id}" class="${M[id][0]==="w"?"kw":M[id][0]==="l"?"kl":"kf"}">${mname(id)}</a> · ${who}${res}${lv}</p>`;
       }).filter((_,j)=> tf==null || inv(row.ids[j])).join("")}</div></li>`).join("");
   $("msg").textContent = `${played} of 14 matches decided`;
@@ -514,7 +600,7 @@ function update(){
 function draw(){
   for (const el of ["wb","lb"]){
     const tr = $(el), svg = tr.querySelector(":scope>svg"), box = tr.getBoundingClientRect();
-    svg.innerHTML = EDGES[el].map(([f,t,row])=>{
+    svg.innerHTML = EDGES[el].filter(([f,t])=>tr.contains($("c"+f)) && tr.contains($("c"+t))).map(([f,t,row])=>{
       const a = $("c"+f).getBoundingClientRect(), rows = [$(`r${f}-0`),$(`r${f}-1`)].map(x=>x.getBoundingClientRect());
       const b = $(`r${t}-${row}`).getBoundingClientRect(), bc = $("c"+t).getBoundingClientRect();
       const x1=a.right-box.left, y1=(rows[0].top+rows[1].bottom)/2-box.top, x2=bc.left-box.left, y2=(b.top+b.bottom)/2-box.top, xm=(x1+x2)/2;
@@ -611,7 +697,7 @@ function toNow(smooth){
   if (S.view!=="t" || liveIdx<0) return;
   const sc = $("laneScroll"), el = document.querySelector(`#lanes [data-lane="${liveIdx}"]`); if (!el) return;
   if (S.mob){ if (smooth) el.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); return; }
-  const x = sc.scrollLeft + el.getBoundingClientRect().left - sc.getBoundingClientRect().left - 56;
+  const x = sc.scrollLeft + el.getBoundingClientRect().left - sc.getBoundingClientRect().left - 96;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   sc.scrollTo({left: Math.max(0,x), behavior: smooth && !calm ? "smooth" : "auto"});
 }
@@ -639,14 +725,16 @@ function place(){
   const lanes = S.view==="t";
   $("laneView").hidden = !lanes; document.querySelectorAll(".bv").forEach(x=>x.hidden = lanes);
   $("vb").setAttribute("aria-pressed", !lanes); $("vt").setAttribute("aria-pressed", lanes);
-  for (const id in CARDS) document.querySelector(`[data-h="${lanes?"t":"b"}${id}"]`).appendChild(CARDS[id]);
+  for (const id in CARDS){ if (FX.includes(+id)) continue; document.querySelector(`[data-h="${lanes?"t":"b"}${id}"]`).appendChild(CARDS[id]); }
   draw(); if (lanes) { live(false); toNow(false); }
+  requestAnimationFrame(swipeAll);
 }
 $("vb").addEventListener("click", ()=>{ S.view="b"; save(); place(); });
 $("vt").addEventListener("click", ()=>{ S.view="t"; save(); place(); });
 
 build(); place(); update(); live(false); applyMob(); toNow(false); paintTimers();
-const ro = new ResizeObserver(draw); ro.observe(document.body);
+let roRaf = 0;
+const ro = new ResizeObserver(()=>{ cancelAnimationFrame(roRaf); roRaf = requestAnimationFrame(draw); }); ro.observe(document.body);
 
 document.addEventListener("input", e=>{
   const t = e.target;
@@ -824,7 +912,7 @@ const KIND = {
 };
 const baseName = () => ((S.event.trim()||"bracket") + (S.date?"-"+S.date:"")).replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-");
 const pickOpts = k => ({types:[{description:KIND[k].desc, accept:{[KIND[k].mime]:[KIND[k].ext]}}], startIn: FH[k] || "downloads"});
-const KEYS = ["event","date","start","len","gap","brk","names","s","end","bd"];
+const KEYS = ["event","date","start","len","gap","brk","names","s","end","bd"];  // theme and layout stay per browser
 function jsonData(){
   const data = {}; KEYS.forEach(k=>data[k]=S[k]);
   return JSON.stringify({app:"double-elimination-8", version:1, savedAt:new Date().toISOString(), data}, null, 2);
@@ -998,8 +1086,10 @@ document.addEventListener("click", e=>{
 });
 $("bdCancel").addEventListener("click", bdClose);
 $("bdClear").addEventListener("click", ()=>{ setCell(BD.id,0,BD.k,""); setCell(BD.id,1,BD.k,""); setDetail(BD.id,BD.k,null); if (BD.k<2 && S.end) delete S.end[BD.id]; save(); update(); bdClose(); });
-$("bdForm").addEventListener("submit", e=>{
-  e.preventDefault(); const c = bdCalc(); if (c.err) return;
+$("bdForm").addEventListener("submit", e=>{ e.preventDefault(); bdSaveNow(); });
+$("bdSave").addEventListener("click", bdSaveNow);
+function bdSaveNow(){
+  const c = bdCalc(); if (c.err) return;
   const {id,k} = BD;
   if (c.tb){ setCell(id,c.w,2,"1"); setCell(id,1-c.w,2,"0"); setDetail(id,2,{tw:c.w, rounds:clampN($("bdTR").value,99)||1}); }
   else if (c.play){ setCell(id,0,k,""); setCell(id,1,k,""); setDetail(id,k,{e:"play", left:c.left, q:BD.q}); }
@@ -1010,8 +1100,8 @@ $("bdForm").addEventListener("submit", e=>{
     if (S.t && S.t[id] && $("bdEnd").checked) delete S.t[id];
   }
   save(); update(); paintTimers(); bdClose();
-});
-document.addEventListener("keydown", e=>{ if (e.key==="Escape" && !$("bd").hidden) bdClose(); });
+}
+document.addEventListener("keydown", e=>{ if ($("bd").hidden) return; if (e.key==="Escape") bdClose(); else if (e.key==="Enter" && e.target.matches("#bd input")){ e.preventDefault(); bdSaveNow(); } });
 
 // ---- pace: on, ahead of or behind schedule (event date only)
 function pace(){
@@ -1038,6 +1128,178 @@ function pace(){
   el.className = "pace" + (cls ? " "+cls : ""); el.innerHTML = html;
 }
 const paceTick = setInterval(pace, 15000);
+
+// ---- theme: automatic / dark / light
+function applyTheme(){
+  const t = S.theme || "auto", b = $("thm");
+  if (t==="auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  b.dataset.t = t;
+  const lab = {auto:"Theme: automatic (follows your device)", dark:"Theme: dark", light:"Theme: light"}[t];
+  b.title = lab + " · tap to change"; b.setAttribute("aria-label", lab);
+}
+$("thm").addEventListener("click", ()=>{ S.theme = {auto:"dark", dark:"light", light:"auto"}[S.theme||"auto"]; save(); applyTheme(); });
+applyTheme();
+
+// ---- overview: a slide-in panel with a miniature of the whole page
+let TP = null;
+function buildThumb(){
+  const inner = $("tpInner");
+  const wrap = document.createElement("div"); wrap.className = "tpPage"; wrap.style.width = document.documentElement.clientWidth + "px";
+  for (const n of document.body.children){
+    if (n.tagName==="SCRIPT" || n.matches("#tp,#tpBack,#pop,#bd,#nojs,#thumb,#fx,input") || n.hidden) continue;
+    const c = n.cloneNode(true);
+    // copy live values of this node's inputs into its copy
+    const src = n.querySelectorAll("input, select"), dst = c.querySelectorAll("input, select");
+    dst.forEach((d,i)=>{ const o = src[i]; if (!o) return; if (o.type==="checkbox") d.checked = o.checked; else { d.setAttribute("value", o.value); if (d.tagName==="SELECT") d.value = o.value; } });
+    wrap.appendChild(c);
+  }
+  wrap.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));
+  wrap.inert = true;
+  inner.replaceChildren(wrap);
+  const cw = Math.max(wrap.scrollWidth + 40, document.documentElement.clientWidth), ch = wrap.scrollHeight;
+  const box = inner.getBoundingClientRect();
+  const z = Math.min(box.width / cw, box.height / ch);
+  wrap.style.width = cw + "px"; wrap.style.zoom = z;
+  TP = {z};
+  paintView();
+}
+function paintView(){
+  if (!TP || $("tp").hidden) return;
+  const v = $("tpView"), z = TP.z, inner = $("tpInner");
+  v.style.left = (inner.offsetLeft + scrollX*z) + "px"; v.style.top = (inner.offsetTop + scrollY*z) + "px";
+  v.style.width = (innerWidth*z) + "px"; v.style.height = (innerHeight*z) + "px";
+}
+function openThumb(){
+  draw(); $("tp").hidden = false; $("tpBack").hidden = false;
+  requestAnimationFrame(()=>{ buildThumb(); requestAnimationFrame(()=>{ $("tp").classList.add("open"); $("tpBack").classList.add("open"); }); });
+  $("thumb").setAttribute("aria-pressed","true"); $("tpClose").focus();
+}
+function closeThumb(){
+  $("tp").classList.remove("open"); $("tpBack").classList.remove("open"); $("thumb").setAttribute("aria-pressed","false");
+  const done = ()=>{ $("tp").hidden = true; $("tpBack").hidden = true; $("tpInner").replaceChildren(); };
+  matchMedia("(prefers-reduced-motion: reduce)").matches ? done() : setTimeout(done, 280);
+}
+$("thumb").addEventListener("click", ()=> $("tp").hidden ? openThumb() : closeThumb());
+$("tpClose").addEventListener("click", closeThumb);
+$("tpBack").addEventListener("click", closeThumb);
+$("tpInner").addEventListener("click", e=>{
+  if (!TP) return;
+  const r = $("tpInner").getBoundingClientRect();
+  const x = (e.clientX - r.left) / TP.z, y = (e.clientY - r.top) / TP.z;
+  window.scrollTo({left: Math.max(0, x - innerWidth/2), top: Math.max(0, y - innerHeight/3), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  closeThumb();
+});
+addEventListener("scroll", paintView, {passive:true});
+addEventListener("resize", ()=>{ if (!$("tp").hidden) buildThumb(); });
+document.addEventListener("keydown", e=>{ if (e.key==="Escape" && !$("tp").hidden) closeThumb(); });
+
+// ---- focus: swipeable cards for matches in progress, or the next matches due
+function focusSet(){
+  const T = times(), ids = Object.keys(M).map(Number);
+  const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const now = d.getHours()*60 + d.getMinutes() + d.getSeconds()/60, onDay = !S.date || S.date===today;
+  const known = id => R[id].seeds.every(x=>x!=null);
+  const live = ids.filter(id=>liveState(id) && known(id));
+  const late = onDay ? ids.filter(id=>R[id].win==null && known(id) && T.out[id].b <= now) : [];
+  const list = [...new Set([...live, ...late])].sort((a,b)=>T.out[a].a-T.out[b].a || T.out[a].board-T.out[b].board);
+  if (list.length){
+    const tags = Object.fromEntries(list.map(id=>[id, late.includes(id) ? (live.includes(id) ? "Behind schedule · in progress" : "Behind schedule") : "In progress"]));
+    const parts = []; if (live.length) parts.push(`${live.length} in progress`); const lateOnly = late.filter(id=>!live.includes(id)).length;
+    const lateAll = late.length; if (lateAll) parts.push(`${lateAll} behind schedule`);
+    return {kind:"live", ids:list, tags, sub: parts.join(" · ")};
+  }
+  const undecided = ids.filter(id=>R[id].win==null);
+  if (!undecided.length) return {kind:"done", ids:[14], sub:`Tournament complete · champion ${pname(R[14].seeds[R[14].win])}`};
+  const rows = T.rows.filter(r=>!r.brk);
+  const lastDone = Math.max(-1, ...rows.map((r,i)=> r.ids.some(id=>R[id].win!=null) ? i : -1));
+  const ready = id => R[id].win==null && known(id);
+  let slot = rows.findIndex((r,i)=> i>lastDone && r.ids.some(ready));
+  if (slot<0) slot = rows.findIndex(r=> r.ids.some(ready));
+  if (slot<0) return {kind:"next", ids:[], sub:"No match is ready yet: waiting for earlier results"};
+  const next = rows[slot].ids.filter(ready);
+  return {kind:"next", ids:next, sub:`No match in progress · up next at ${hm(rows[slot].a)}`};
+}
+function fxIndex(){
+  const t = $("fxTrack"), c = t.scrollLeft + t.clientWidth/2; let best = 0, d = Infinity;
+  [...t.children].forEach((el,i)=>{ const m = el.offsetLeft + el.offsetWidth/2, dd = Math.abs(m-c); if (dd<d){ d=dd; best=i; } });
+  return best;
+}
+function fxGo(i, smooth=true){
+  const t = $("fxTrack"); i = Math.max(0, Math.min(FX.length-1, i));
+  const el = t.children[i]; if (!el) return;
+  t.scrollTo({left: el.offsetLeft - (t.clientWidth - el.offsetWidth)/2, behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto"});
+}
+function fxDots(){
+  const i = fxIndex();
+  $("fxDots").querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-current", j===i));
+  [...$("fxTrack").children].forEach((el,j)=>el.classList.toggle("cur", j===i));
+  $("fxPrev").disabled = i<=0; $("fxNext").disabled = i>=FX.length-1;
+}
+function openFocus(){
+  const f = focusSet(); FX = f.ids;
+  $("fxSub").textContent = f.sub;
+  const lab = {live:"In progress", next:"Up next", done:"Completed"}[f.kind];
+  $("fxTrack").innerHTML = FX.map((id,i)=>{ const t = (f.tags||{})[id] || lab, k = /Behind/.test(t) ? "late" : f.kind;
+    return `<section class="fxslide" aria-label="${mname(id)}, ${i+1} of ${FX.length}"><p class="fxlab ${k}">${t} · ${i+1} of ${FX.length}</p><div data-fx="${id}"></div></section>`; }).join("");
+  FX.forEach(id=>document.querySelector(`[data-fx="${id}"]`).replaceWith(CARDS[id]));
+  $("fxDots").innerHTML = FX.map((id,i)=>`<button aria-label="Go to ${mname(id)}" data-fxi="${i}"></button>`).join("");
+  if (!FX.length) $("fxTrack").innerHTML = `<section class="fxslide"><p class="fxlab next">Nothing to show right now</p></section>`;
+  $("fxDots").hidden = FX.length<2; $("fxPrev").hidden = $("fxNext").hidden = FX.length<2;
+  $("fx").hidden = false; fxGo(0, false); fxDots(); $("fxTrack").focus();
+}
+function closeFocus(){ $("fx").hidden = true; FX = []; place(); $("focusBtn").focus(); }
+$("focusBtn").addEventListener("click", openFocus);
+$("fxClose").addEventListener("click", closeFocus);
+$("fx").addEventListener("click", e=>{ if (e.target===$("fx")) closeFocus(); const d = e.target.closest("[data-fxi]"); if (d) fxGo(+d.dataset.fxi); });
+$("fxTrack").addEventListener("click", e=>{ const sl = e.target.closest(".fxslide"); if (sl && !sl.classList.contains("cur")){ e.preventDefault(); fxGo([...$("fxTrack").children].indexOf(sl)); } }, true);
+$("fxPrev").addEventListener("click", ()=>fxGo(fxIndex()-1));
+$("fxNext").addEventListener("click", ()=>fxGo(fxIndex()+1));
+let fxT = 0; $("fxTrack").addEventListener("scroll", ()=>{ cancelAnimationFrame(fxT); fxT = requestAnimationFrame(fxDots); }, {passive:true});
+document.addEventListener("keydown", e=>{
+  if ($("fx").hidden || !$("bd").hidden || !$("pop").hidden) return;
+  if (e.key==="Escape") closeFocus();
+  else if (e.key==="ArrowRight"){ e.preventDefault(); fxGo(fxIndex()+1); }
+  else if (e.key==="ArrowLeft"){ e.preventDefault(); fxGo(fxIndex()-1); }
+});
+addEventListener("resize", ()=>{ if (!$("fx").hidden) fxGo(fxIndex(), false); });
+
+// ---- swipe navigation for the bracket and time lanes (no scroll bars)
+function swipeTargets(sc){ return [...sc.querySelectorAll(sc.dataset.snap)]; }
+function swipePos(sc, el){ return el.getBoundingClientRect().left - sc.getBoundingClientRect().left + sc.scrollLeft - (+sc.dataset.pad||0); }
+function swipeIdx(sc){ const t = swipeTargets(sc), x = sc.scrollLeft; let best = 0, d = Infinity; t.forEach((el,i)=>{ const dd = Math.abs(swipePos(sc,el)-x); if (dd<d){ d=dd; best=i; } }); return best; }
+function swipeGo(sc, i){
+  const t = swipeTargets(sc); i = Math.max(0, Math.min(t.length-1, i)); if (!t[i]) return;
+  sc.scrollTo({left: Math.min(swipePos(sc,t[i]), sc.scrollWidth-sc.clientWidth), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+}
+function swipePaint(sc){
+  const nav = sc.nextElementSibling; if (!nav || !nav.classList.contains("swnav")) return;
+  const over = sc.scrollWidth > sc.clientWidth + 2 && !S.mob;
+  nav.hidden = !over; if (!over) return;
+  const t = swipeTargets(sc), maxX = sc.scrollWidth - sc.clientWidth;
+  // only targets that can actually be scrolled to the start count as stops
+  const stops = t.filter((el,i)=> i===0 || swipePos(sc,el) <= maxX + 4);
+  const dots = nav.querySelector(".swdots");
+  if (dots.children.length !== stops.length + (stops.length < t.length ? 1 : 0)){
+    const n = stops.length + (stops.length < t.length ? 1 : 0);
+    dots.innerHTML = Array.from({length:n}, (_,i)=>`<button aria-label="Go to part ${i+1}" data-swi="${i}"></button>`).join("");
+  }
+  let i = swipeIdx(sc); if (sc.scrollLeft >= maxX - 4) i = dots.children.length - 1; else i = Math.min(i, dots.children.length-1);
+  [...dots.children].forEach((b,j)=>b.setAttribute("aria-current", j===i));
+  nav.querySelector(".swp").disabled = sc.scrollLeft <= 2; nav.querySelector(".swn").disabled = sc.scrollLeft >= maxX - 2;
+}
+document.querySelectorAll(".swipe").forEach(sc=>{
+  const nav = sc.nextElementSibling; let raf = 0;
+  sc.addEventListener("scroll", ()=>{ cancelAnimationFrame(raf); raf = requestAnimationFrame(()=>swipePaint(sc)); }, {passive:true});
+  nav.querySelector(".swp").addEventListener("click", ()=>swipeGo(sc, swipeIdx(sc)-1));
+  nav.querySelector(".swn").addEventListener("click", ()=>swipeGo(sc, swipeIdx(sc)+1));
+  nav.addEventListener("click", e=>{ const d = e.target.closest("[data-swi]"); if (!d) return; const t = swipeTargets(sc), i = +d.dataset.swi;
+    if (i >= t.length || i === d.parentElement.children.length-1 && i>0 && swipePos(sc,t[Math.min(i,t.length-1)]) > sc.scrollWidth-sc.clientWidth) sc.scrollTo({left: sc.scrollWidth, behavior:"smooth"}); else swipeGo(sc, i); });
+});
+function swipeAll(){ document.querySelectorAll(".swipe").forEach(swipePaint); }
+addEventListener("resize", swipeAll);
+let swRaf = 0;
+const swRO = new ResizeObserver(()=>{ cancelAnimationFrame(swRaf); swRaf = requestAnimationFrame(swipeAll); }); document.querySelectorAll(".swipe").forEach(sc=>swRO.observe(sc));
+swipeAll();
 }
 </script>
 </body>
