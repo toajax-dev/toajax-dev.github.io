@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-11-29-1930">
+<meta name="app-version" content="2026-11-29-2010">
 <title>Double elimination bracket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -996,11 +996,7 @@ async function loadFile(f){
 const BD = {id:null, k:0, e:"done", q:null, tw:null};
 const pts = (id,r,k)=>{ const v=parseFloat(sc(id,r,k)); return isNaN(v)?0:v; };
 function timeUp(id){ return !!(S.t && S.t[id] && S.t[id].end <= Date.now()); }
-function recLabel(id){
-  const d = ((S.bd||{})[id]||[]).findIndex(x=>x && x.e==="play");
-  if (timeUp(id) && !(S.end||{})[id]) return "Time up · record board";
-  return d>=0 ? `Record board · board ${d+1} in progress` : "Record board";
-}
+function recLabel(id){ return "Record board"; }
 const clampN = (v,max)=>Math.max(0, Math.min(max, parseInt(v)||0));
 const boardDone = (id,k)=>{ const d=((S.bd||{})[id]||[])[k]; if (d) return d.e!=="play"; return filled(id,0,k)||filled(id,1,k); };
 function tieReady(id){
@@ -1151,25 +1147,21 @@ function focusSet(){
   const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   const now = d.getHours()*60 + d.getMinutes() + d.getSeconds()/60, onDay = !S.date || S.date===today;
   const known = id => R[id].seeds.every(x=>x!=null);
-  const live = ids.filter(id=>liveState(id) && known(id));
-  const late = onDay ? ids.filter(id=>R[id].win==null && known(id) && T.out[id].b <= now) : [];
-  const list = [...new Set([...live, ...late])].sort((a,b)=>T.out[a].a-T.out[b].a || T.out[a].board-T.out[b].board);
-  if (list.length){
-    const tags = Object.fromEntries(list.map(id=>[id, late.includes(id) ? (live.includes(id) ? "Behind schedule · in progress" : "Behind schedule") : "In progress"]));
-    const parts = []; if (live.length) parts.push(`${live.length} in progress`); const lateOnly = late.filter(id=>!live.includes(id)).length;
-    const lateAll = late.length; if (lateAll) parts.push(`${lateAll} behind schedule`);
-    return {kind:"live", ids:list, tags, sub: parts.join(" · ")};
+  const live = ids.filter(id=>known(id) && liveState(id));
+  const next = ids.filter(id=>known(id) && R[id].win==null && !liveState(id));
+  const list = [...live, ...next].sort((a,b)=>T.out[a].a-T.out[b].a || T.out[a].board-T.out[b].board);
+  if (!list.length){
+    if (ids.every(id=>R[id].win!=null)) return {kind:"done", ids:[14], sub:`Tournament complete · champion ${pname(R[14].seeds[R[14].win])}`};
+    return {kind:"next", ids:[], sub:"No match is ready yet: waiting for earlier results"};
   }
-  const undecided = ids.filter(id=>R[id].win==null);
-  if (!undecided.length) return {kind:"done", ids:[14], sub:`Tournament complete · champion ${pname(R[14].seeds[R[14].win])}`};
-  const rows = T.rows.filter(r=>!r.brk);
-  const lastDone = Math.max(-1, ...rows.map((r,i)=> r.ids.some(id=>R[id].win!=null) ? i : -1));
-  const ready = id => R[id].win==null && known(id);
-  let slot = rows.findIndex((r,i)=> i>lastDone && r.ids.some(ready));
-  if (slot<0) slot = rows.findIndex(r=> r.ids.some(ready));
-  if (slot<0) return {kind:"next", ids:[], sub:"No match is ready yet: waiting for earlier results"};
-  const next = rows[slot].ids.filter(ready);
-  return {kind:"next", ids:next, sub:`No match in progress · up next at ${hm(rows[slot].a)}`};
+  // in progress: late once its scheduled end has passed; not started: late once its scheduled start has passed
+  const late = id => onDay && (live.includes(id) ? T.out[id].b <= now : T.out[id].a <= now);
+  const tags = Object.fromEntries(list.map(id=>[id, live.includes(id)
+    ? "In progress" + (late(id) ? " · behind schedule" : "")
+    : late(id) ? `Not started · was due at ${hm(T.out[id].a)}` : "Up next"]));
+  const notStartedLate = next.filter(late).length, upNext = next.length - notStartedLate;
+  const parts = []; if (live.length) parts.push(`${live.length} in progress`); if (notStartedLate) parts.push(`${notStartedLate} not started on time`); if (upNext) parts.push(`${upNext} up next`);
+  return {kind:"live", ids:list, tags, sub: parts.join(" · ")};
 }
 function fxIndex(){
   const t = $("fxTrack"), c = t.scrollLeft + t.clientWidth/2; let best = 0, d = Infinity;
@@ -1191,7 +1183,7 @@ function openFocus(){
   const f = focusSet(); FX = f.ids;
   $("fxSub").textContent = f.sub;
   const lab = {live:"In progress", next:"Up next", done:"Completed"}[f.kind];
-  $("fxTrack").innerHTML = FX.map((id,i)=>{ const t = (f.tags||{})[id] || lab, k = /Behind/.test(t) ? "late" : f.kind;
+  $("fxTrack").innerHTML = FX.map((id,i)=>{ const t = (f.tags||{})[id] || lab, k = /behind|Not started/i.test(t) ? "late" : /^Up next/.test(t) ? "next" : f.kind;
     return `<section class="fxslide" aria-label="${mname(id)}, ${i+1} of ${FX.length}"><p class="fxlab ${k}">${t} · ${i+1} of ${FX.length}</p><div data-fx="${id}"></div></section>`; }).join("");
   FX.forEach(id=>document.querySelector(`[data-fx="${id}"]`).replaceWith(CARDS[id]));
   $("fxDots").innerHTML = FX.map((id,i)=>`<button aria-label="Go to ${mname(id)}" data-fxi="${i}"></button>`).join("");
