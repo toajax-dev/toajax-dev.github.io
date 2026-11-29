@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-11-29-2210">
+<meta name="app-version" content="2026-11-29-2240">
 <title>Double elimination bracket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -75,6 +75,14 @@ body.mob .swnav{display:none!important}
 .row output{text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
 .row input[readonly]{background:color-mix(in srgb,var(--bg) 55%,transparent);border-color:transparent;font-weight:600;cursor:pointer;color:var(--ink)}
 .row input[readonly]:focus{outline:none}
+.cellw{position:relative;justify-self:center;display:inline-flex}
+.cs{position:absolute;right:2px;bottom:2px;font-size:9px;line-height:1;font-weight:800;color:#72243E;background:#F4C0D1;box-shadow:0 0 0 1px #ED93B1;border-radius:4px;padding:1px 3px;pointer-events:none}
+.cellw.hs input{padding-right:12px}
+.ct{position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:4px;background:var(--ambg);color:var(--amber);box-shadow:0 0 0 1px color-mix(in srgb,var(--amber) 55%,transparent);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.ct[hidden]{display:none}
+.ct svg{width:9px;height:9px}
+.cs:empty{display:none}
+.cs.rd{background:var(--ink);color:var(--bg);box-shadow:none;min-width:11px;text-align:center}
 .row.win{background:color-mix(in srgb,var(--c) 16%,transparent)}
 .row.win .nm::after{content:" ✓";color:var(--c)}
 .row.lose .nm{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
@@ -349,7 +357,7 @@ body.mob .note{font-size:14px}
     <button id="openJson" class="mobbtn" aria-label="Open a saved JSON file" title="Open saved file"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M1.8 13V3.2h4l1.5 1.6h5.4V7"/><path d="M1.8 13l2.2-6h10.2l-2.2 6z"/></svg></button>
     <input type="file" id="fileIn" accept=".json,application/json" hidden>
     <button id="prt" class="mobbtn" aria-label="Download PDF" title="Download PDF"><svg class="pdfi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8.5L19 7v14.5H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14.5 2.5V7H19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><rect x="2.5" y="11" width="15" height="8" rx="1.5" fill="currentColor"/><text x="10" y="17.3" text-anchor="middle" font-size="6.4" font-weight="800" font-family="Figtree,Arial,sans-serif" fill="var(--bg)">PDF</text></svg></button>
-    <button id="nextBtn" class="mobbtn" aria-label="What do I do next?" title="What do I do next?"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.8 11.5h4.4M6.5 14h3"/><path d="M8 1.8a4.4 4.4 0 0 0-2.6 7.9c.4.3.5.7.5 1.1v.7h4.2v-.7c0-.4.1-.8.5-1.1A4.4 4.4 0 0 0 8 1.8z"/></svg></button>
+    <button id="nextBtn" class="mobbtn" aria-label="What Next?" title="What Next?"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.8 11.5h4.4M6.5 14h3"/><path d="M8 1.8a4.4 4.4 0 0 0-2.6 7.9c.4.3.5.7.5 1.1v.7h4.2v-.7c0-.4.1-.8.5-1.1A4.4 4.4 0 0 0 8 1.8z"/></svg></button>
     <button id="thm" class="mobbtn" aria-label="Theme: automatic" title="Theme: automatic"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="i-auto"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></g><g class="i-dark"><path d="M13 9.8A5.5 5.5 0 1 1 6.2 3 4.3 4.3 0 0 0 13 9.8z"/></g><g class="i-light"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></g></svg></button>
     <button id="mob" class="mobbtn" aria-pressed="false" aria-label="Mobile layout" title="Mobile layout"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 12h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
     </div>
@@ -391,7 +399,7 @@ body.mob .note{font-size:14px}
   <div class="popbtns"><button id="wzSkip">Skip for now</button><button id="wzBack">Back</button><button class="pri" id="wzNext">Next</button></div>
 </div></div>
 <div id="nx" class="pop" hidden><div class="popbox nxbox" role="dialog" aria-modal="true" aria-labelledby="nxT">
-  <div class="nxhead"><div><h2 id="nxT">What do I do next?</h2><p id="nxSub"></p></div><button id="nxClose" aria-label="Close">✕</button></div>
+  <div class="nxhead"><div><h2 id="nxT">What Next?</h2><p id="nxSub"></p></div><button id="nxClose" aria-label="Close">✕</button></div>
   <ol class="nxlist" id="nxList"></ol>
 </div></div>
 <div id="pop" class="pop" hidden><div class="popbox" role="alertdialog" aria-modal="true" aria-labelledby="popT" aria-describedby="popB"><h2 id="popT"></h2><p id="popB"></p><div class="popbtns" id="popBtns"></div></div></div>
@@ -465,7 +473,7 @@ body.mob .note{font-size:14px}
     <button id="clear">Clear all scores</button>
     <span class="note" id="msg" role="status"></span>
   </div>
-  <p class="note">Each row: team number, team, board 1, board 2, tie-break (TB) and total. Scores can only be entered with Record board (tap a score to open it). Use "Record board" to score a board by carrom rules: enter how the board ended, the carrommen left and who covered the queen, and the app picks the winner. Save "In progress" to note who covered the queen mid-board. A finished board scores 1 point per opponent carromman left; a board stopped by time scores the difference in carrommen left. The queen adds 3 if the winner covered it (not once they have 22 or more). Tick "Time is up" to end the match on the boards played so far. If the teams are level, the tie-break is sudden death on the queen and its winner gets 1 point. A match is decided once both teams have B1 and B2; if the totals are level, enter a tie-break. Losers of Matches 5 and 6 swap sides in losers round 2 to avoid rematches. A single grand final decides the champion. Tap the play button on a match to start its countdown; tap again to stop and reset it. A chime plays when time is up (switch it off in Event details). Scores and running timers are kept in this browser only.</p>
+  <p class="note">Each row: team number, team, board 1, board 2, tie-break (TB) and total. A small pink Q marks the team that covered the queen on that board; the small number on the tie-break shows how many rounds the shoot-out took; a small amber clock at the top marks a board that ended because time ran out. Scores can only be entered with Record board (tap a score to open it). Use "Record board" to score a board by carrom rules: enter how the board ended, the carrommen left and who covered the queen, and the app picks the winner. Save "In progress" to note who covered the queen mid-board. A finished board scores 1 point per opponent carromman left; a board stopped by time scores the difference in carrommen left. The queen adds 3 if the winner covered it (not once they have 22 or more). Tick "Time is up" to end the match on the boards played so far. If the teams are level, the tie-break is sudden death on the queen and its winner gets 1 point. A match is decided once both teams have B1 and B2; if the totals are level, enter a tie-break. Losers of Matches 5 and 6 swap sides in losers round 2 to avoid rematches. A single grand final decides the champion. Tap the play button on a match to start its countdown; tap again to stop and reset it. A chime plays when time is up (switch it off in Event details). Scores and running timers are kept in this browser only.</p>
 </section>
 
 <script>
@@ -544,7 +552,7 @@ let FX = [];
 function card(id){
   const [b] = M[id];
   const rows = [0,1].map(r=>`<div class="row g6" id="r${id}-${r}"><span class="sd"></span><span class="nm"></span>${
-    [0,1,2].map(k=>`<input readonly tabindex="-1" aria-label="${mname(id)} team ${r+1} ${["board 1","board 2","tie-break"][k]} score (use Record board to change)" data-id="${id}" data-r="${r}" data-k="${k}" value="${esc(sc(id,r,k))}">`).join("")
+    [0,1,2].map(k=>`<span class="cellw"><input readonly tabindex="-1" aria-label="${mname(id)} team ${r+1} ${["board 1","board 2","tie-break"][k]} score (use Record board to change)" data-id="${id}" data-r="${r}" data-k="${k}" value="${esc(sc(id,r,k))}"><sub class="cs" id="cs${id}-${r}-${k}" aria-hidden="true"></sub><sup class="ct" id="ct${id}-${r}-${k}" aria-hidden="true" hidden><svg viewBox="0 0 12 12"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 4.4v2.4l1.5 1M4.6 1.2h2.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></sup></span>`).join("")
   }<output></output></div>`).join("");
   return `<div id="k${id}"><p class="duetag" id="due${id}"></p><p class="livetag" id="live${id}"></p><p class="fintag" id="fin${id}"></p><div class="card ${b}" id="c${id}"><div class="ch"><div><b>${mname(id)}</b><span class="when"></span></div><button class="tm" data-tm="${id}"></button></div>
     <div class="g6 hdr"><span></span><span>Player</span><span>B1</span><span>B2</span><span>TB</span><span>Total</span></div>${rows}<button class="rec" data-rec="${id}">Record board</button></div>
@@ -599,6 +607,16 @@ function update(){
       row.classList.toggle("win", r.win===i); row.classList.toggle("lose", r.win===1-i);
       const rb = document.querySelector(`[data-rec="${id}"]`); if (rb){ const ready = r.seeds.every(x=>x!=null); rb.disabled = !ready; rb.textContent = ready ? recLabel(id) : "Waiting for both teams"; }
     });
+    { const ds = (S.bd||{})[id]||[];
+      [0,1].forEach(i=>[0,1].forEach(k=>{ const d = ds[k], el = $(`cs${id}-${i}-${k}`), on = !!d && d.q===i;
+        el.textContent = on ? "Q" : ""; el.classList.remove("rd");
+        const tu = !!d && d.e==="time", ct = $(`ct${id}-${i}-${k}`);
+        ct.hidden = !tu; el.parentElement.classList.toggle("hs", on || tu);
+        el.parentElement.title = [on ? `Queen covered by ${pname(r.seeds[i])} on board ${k+1}` : "", tu ? `Board ${k+1} ended when time ran out` : ""].filter(Boolean).join(" · "); }));
+      const tb = ds[2];
+      [0,1].forEach(i=>{ const el = $(`cs${id}-${i}-2`), on = !!tb && tb.tw===i && tb.rounds;
+        el.textContent = on ? String(tb.rounds) : ""; el.classList.toggle("rd", !!on);
+        el.parentElement.title = on ? `Won the tie-break in ${tb.rounds} round${tb.rounds>1?"s":""}` : ""; el.parentElement.classList.toggle("hs", !!on); }); }
     if (r.win!=null) played++;
     const cap = $("cap"+id);
     cap.className = "cap" + (r.status==="tie"?" warn":"");
@@ -1052,7 +1070,7 @@ async function loadFile(f){
 const BD = {id:null, k:0, e:"done", q:null, tw:null};
 const pts = (id,r,k)=>{ const v=parseFloat(sc(id,r,k)); return isNaN(v)?0:v; };
 function timeUp(id){ return !!(S.t && S.t[id] && S.t[id].end <= Date.now()); }
-function recLabel(id){ return "Record board"; }
+function recLabel(id){ return R[id] && R[id].win!=null ? "Edit record" : "Record board"; }
 const clampN = (v,max)=>Math.max(0, Math.min(max, parseInt(v)||0));
 const boardDone = (id,k)=>{ const d=((S.bd||{})[id]||[])[k]; if (d) return d.e!=="play"; return filled(id,0,k)||filled(id,1,k); };
 function tieReady(id){
@@ -1141,22 +1159,50 @@ document.addEventListener("click", e=>{
     inp.value = Math.max(min, Math.min(max, (parseInt(inp.value)||0) + +st.dataset.d)); bdPaint(); }
 });
 $("bdCancel").addEventListener("click", bdClose);
-$("bdClear").addEventListener("click", ()=>{ setCell(BD.id,0,BD.k,""); setCell(BD.id,1,BD.k,""); setDetail(BD.id,BD.k,null); if (BD.k<2 && S.end) delete S.end[BD.id]; save(); update(); bdClose(); });
-$("bdForm").addEventListener("submit", e=>{ e.preventDefault(); bdSaveNow(); });
-$("bdSave").addEventListener("click", bdSaveNow);
+// ---- applying a board change, with protection for completed matches
+function bdApply(c, id, k, endChecked, rounds){
+  if (c.clear){ setCell(id,0,k,""); setCell(id,1,k,""); setDetail(id,k,null); if (k<2 && S.end) delete S.end[id]; return; }
+  if (c.tb){ setCell(id,c.w,2,"1"); setCell(id,1-c.w,2,"0"); setDetail(id,2,{tw:c.w, rounds}); return; }
+  if (c.play){ setCell(id,0,k,""); setCell(id,1,k,""); setDetail(id,k,{e:"play", left:c.left, q:BD.q}); return; }
+  if (c.draw){ setCell(id,0,k,"0"); setCell(id,1,k,"0"); } else { setCell(id,c.w,k,String(c.total)); setCell(id,1-c.w,k,"0"); }
+  setDetail(id,k,{e:BD.e, left:c.left, q:BD.q});
+  S.end ||= {}; if (endChecked) S.end[id] = true; else delete S.end[id];
+  if (S.t && S.t[id] && endChecked) delete S.t[id];
+}
+const feedsInto = id => Object.keys(M).map(Number).filter(x=>M[x][2].some(src=>src[0]!=="s" && src[1]===+id));
+const hasStarted = x => R[x].win!=null || !!liveState(x) || !!(S.t && S.t[x]);
+async function bdCommit(c){
+  const {id,k} = BD, endChecked = $("bdEnd").checked, rounds = clampN($("bdTR").value,99)||1;
+  const wasDone = R[id].win!=null;
+  if (!wasDone){ bdApply(c,id,k,endChecked,rounds); save(); update(); paintTimers(); bdClose(); return; }
+  // completed match: try the change, see whether the winner moves, then undo it
+  const oldSeeds = R[id].seeds.slice(), oldWin = R[id].win, oldWinner = oldSeeds[oldWin];
+  const started = feedsInto(id).filter(hasStarted);
+  const snap = JSON.stringify({s:S.s, bd:S.bd||{}, end:S.end||{}, t:S.t||{}});
+  bdApply(c,id,k,endChecked,rounds); solve();
+  const newWin = R[id].win, newWinner = newWin==null ? null : R[id].seeds[newWin];
+  const restore = JSON.parse(snap); S.s = restore.s; S.bd = restore.bd; S.end = restore.end; S.t = restore.t;
+  document.querySelectorAll(`input[data-id="${id}"]`).forEach(i=>i.value = sc(id, +i.dataset.r, +i.dataset.k));
+  solve();
+  const changes = newWinner !== oldWinner;
+  if (changes && started.length){
+    popup("Change not allowed", `This would change the result of ${mname(id)}, but ${started.map(mname).join(" and ")} ${started.length>1?"have":"has"} already started using its result. Nothing was changed.`);
+    return;
+  }
+  const msg = changes
+    ? `${mname(id)} is completed. This change ${newWinner==null ? `leaves it without a winner (${pname(oldWinner)} won before)` : `makes ${pname(newWinner)} the winner instead of ${pname(oldWinner)}`}, and the next matches will update to match.`
+    : `${mname(id)} is completed. Save this change to its record? The winner stays ${pname(oldWinner)}.`;
+  const ok = await ask("Change a completed match?", msg, [{label:"Cancel", value:null}, {label:"Save changes", value:"ok", pri:true}]);
+  if (ok!=="ok") return;
+  bdApply(c,id,k,endChecked,rounds); save(); update(); paintTimers(); bdClose();
+}
+$("bdClear").addEventListener("click", ()=>bdCommit({clear:true}));
 function bdSaveNow(){
   const c = bdCalc(); if (c.err) return;
-  const {id,k} = BD;
-  if (c.tb){ setCell(id,c.w,2,"1"); setCell(id,1-c.w,2,"0"); setDetail(id,2,{tw:c.w, rounds:clampN($("bdTR").value,99)||1}); }
-  else if (c.play){ setCell(id,0,k,""); setCell(id,1,k,""); setDetail(id,k,{e:"play", left:c.left, q:BD.q}); }
-  else {
-    if (c.draw){ setCell(id,0,k,"0"); setCell(id,1,k,"0"); } else { setCell(id,c.w,k,String(c.total)); setCell(id,1-c.w,k,"0"); }
-    setDetail(id,k,{e:BD.e, left:c.left, q:BD.q});
-    S.end ||= {}; if ($("bdEnd").checked) S.end[id] = true; else delete S.end[id];
-    if (S.t && S.t[id] && $("bdEnd").checked) delete S.t[id];
-  }
-  save(); update(); paintTimers(); bdClose();
+  bdCommit(c);
 }
+$("bdForm").addEventListener("submit", e=>{ e.preventDefault(); bdSaveNow(); });
+$("bdSave").addEventListener("click", bdSaveNow);
 document.addEventListener("keydown", e=>{ if ($("bd").hidden) return; if (e.key==="Escape") bdClose(); else if (e.key==="Enter" && e.target.matches("#bd input")){ e.preventDefault(); bdSaveNow(); } });
 
 // ---- pace: on, ahead of or behind schedule (event date only)
@@ -1372,7 +1418,7 @@ const WZSTEPS = [
     return `<ul class="wzsum"><li><b>Event</b><span>${esc(d.event)}</span></li><li><b>Date</b><span>${esc(dt)}</span></li>
       <li><b>Timing</b><span>${hm(T.rows[0].a)} ${ap(T.rows[0].a)} start · ends about ${hm(T.end)} ${ap(T.end)} · ${esc(d.len)}-min matches</span></li>
       <li><b>First up</b><span>${first}</span></li></ul>
-      <label class="chk" style="margin-top:12px"><input type="checkbox" id="wzShowNext" checked> Show “What do I do next?” when I finish</label>`; },
+      <label class="chk" style="margin-top:12px"><input type="checkbox" id="wzShowNext" checked> Show “What Next?” when I finish</label>`; },
    read:()=>{}, check:()=>""}
 ];
 function wzPaint(){
@@ -1440,7 +1486,7 @@ function nextSteps(){
   for (const id of overdue){
     const bd = T.out[id].board, use = !busy.has(bd) ? bd : null;
     const note = use ? "" : ` Board ${bd} is in use, so start it as soon as that board is free.`;
-    out.push({c:"now", t:`Start ${mname(id)} now`, p:`${who(id)} on Board ${bd}. It was due at ${hm(T.out[id].a)} (${mins(now-T.out[id].a)} late).${note}`,
+    out.push({c: use ? "now" : "live", t: use ? `Start ${mname(id)} now` : `${mname(id)} is waiting for Board ${bd}`, p:`${who(id)} on Board ${bd}. It was due at ${hm(T.out[id].a)} (${mins(now-T.out[id].a)} late).${note}`,
       a: use ? [["Start timer",`timer:${id}`],["Record board",`rec:${id}`]] : []});
     if (use) busy.add(use);
   }
