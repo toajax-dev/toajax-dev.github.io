@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-11-29-2010">
+<meta name="app-version" content="2026-11-29-2050">
 <title>Double elimination bracket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -58,6 +58,7 @@ body.mob .swnav{display:none!important}
 .ch{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;font-size:13px;color:var(--c);border-bottom:1px solid var(--c)}
 .ch{align-items:center}.ch b{font-weight:800;display:block}.ch .when{white-space:nowrap;display:block;font-size:12px}
 .tm{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border-radius:20px;border:1px solid var(--c);background:var(--bg);color:var(--c);font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;flex:none}
+.tm:disabled{color:var(--mute);border-color:var(--line);background:transparent;opacity:.6;cursor:not-allowed}
 .tm svg{width:14px;height:14px;fill:currentColor}
 .tm.run{background:var(--c);color:var(--bg)}
 .tm.over{background:var(--amber);border-color:var(--amber);color:var(--bg)}
@@ -597,6 +598,7 @@ function update(){
     if (row.brk) el.querySelector("span").textContent = `${hm(row.a)}–${hm(row.b)}`;
     else { el.querySelector("b").textContent = hm(row.a); el.querySelector("span").textContent = `to ${hm(row.b)}  ·  slot ${T.rows.slice(0,i+1).filter(r=>!r.brk).length}`; } });
   if (typeof pace === "function") try { pace(); } catch(e) {}
+  try { paintTimers(); } catch(e) {}
   draw();
 }
 
@@ -643,9 +645,14 @@ function paintTimers(){
   document.querySelectorAll("[data-rec]").forEach(b=>{ if (!b.disabled) b.textContent = recLabel(b.dataset.rec); });
   const now = Date.now(), len = (+S.len||0)*60000;
   document.querySelectorAll(".tm").forEach(b=>{
-    const id = b.dataset.tm, t = S.t[id], name = mname(id);
+    const id = b.dataset.tm, name = mname(id);
+    const ready = R[id] && R[id].seeds.every(x=>x!=null);
+    if (!ready && S.t[id]) { delete S.t[id]; save(); }
+    b.disabled = !ready;
+    const t = S.t[id];
     let cls = "", html, label;
-    if (!t){ html = PLAY+`<span>${mmss(len)}</span>`; label = `Start ${S.len}-minute timer for ${name}`; }
+    if (!ready){ html = PLAY+`<span>${mmss(len)}</span>`; label = `Timer for ${name} is available once both teams are known`; }
+    else if (!t){ html = PLAY+`<span>${mmss(len)}</span>`; label = `Start ${S.len}-minute timer for ${name}`; }
     else { const left = t.end-now;
       if (left>0){ cls="run"; html = STOP+`<span>${mmss(left)}</span>`; label = `Stop timer for ${name}, ${mmss(left)} left`; }
       else { cls="over"; html = STOP+"<span>Time</span>"; label = `Time is up for ${name}. Stop timer`;
@@ -655,7 +662,7 @@ function paintTimers(){
   });
 }
 document.addEventListener("click", e=>{
-  const b = e.target.closest(".tm"); if (!b) return;
+  const b = e.target.closest(".tm"); if (!b || b.disabled) return;
   const id = b.dataset.tm;
   unlockAudio();
   if (S.t[id]) delete S.t[id]; else S.t[id] = {end: Date.now() + (+S.len||0)*60000};
