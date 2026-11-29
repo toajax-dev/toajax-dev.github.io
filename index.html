@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-11-29-2305">
+<meta name="app-version" content="2026-11-29-2315">
 <title>Double elimination bracket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -61,6 +61,7 @@ body.mob .swnav{display:none!important}
 .tm:disabled{color:var(--mute);border-color:var(--line);background:transparent;opacity:.6;cursor:not-allowed}
 .tm svg{width:14px;height:14px;fill:currentColor}
 .tm.run{background:var(--c);color:var(--bg)}
+.tm.paused{background:var(--ambg);border-color:var(--amber);color:var(--amber)}
 .tm.over{background:var(--amber);border-color:var(--amber);color:var(--bg)}
 @media(prefers-reduced-motion:no-preference){.tm.over{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{opacity:.55}}}
 .g6{display:grid;grid-template-columns:24px minmax(0,1fr) 42px 42px 42px 44px;align-items:center}
@@ -474,7 +475,7 @@ body.mob .note{font-size:14px}
     <button id="clear">Clear all scores</button>
     <span class="note" id="msg" role="status"></span>
   </div>
-  <p class="note">Each row: team number, team, board 1, board 2, tie-break (TB) and total. A small pink Q marks the team that covered the queen on that board; the small number on the tie-break shows how many rounds the shoot-out took; a small amber clock at the top marks a board that ended because time ran out. Scores can only be entered with Record board (tap a score to open it). Use "Record board" to score a board by carrom rules: enter how the board ended, the carrommen left and who covered the queen, and the app picks the winner. Save "In progress" to note who covered the queen mid-board. A finished board scores 1 point per opponent carromman left; a board stopped by time scores the difference in carrommen left. The queen adds 3 if the winner covered it (not once they have 22 or more). Tick "Time is up" to end the match on the boards played so far. If the teams are level, the tie-break is sudden death on the queen and its winner gets 1 point. A match is decided once both teams have B1 and B2; if the totals are level, enter a tie-break. Losers of Matches 5 and 6 swap sides in losers round 2 to avoid rematches. A single grand final decides the champion. Tap the play button on a match to start its countdown; tap again to stop and reset it. A chime plays when time is up (switch it off in Event details). Scores and running timers are kept in this browser only.</p>
+  <p class="note">Each row: team number, team, board 1, board 2, tie-break (TB) and total. A small pink Q marks the team that covered the queen on that board; the small number on the tie-break shows how many rounds the shoot-out took; a small amber clock at the top marks a board that ended because time ran out. Scores can only be entered with Record board (tap a score to open it). Use "Record board" to score a board by carrom rules: enter how the board ended, the carrommen left and who covered the queen, and the app picks the winner. Save "In progress" to note who covered the queen mid-board. A finished board scores 1 point per opponent carromman left; a board stopped by time scores the difference in carrommen left. The queen adds 3 if the winner covered it (not once they have 22 or more). Tick "Time is up" to end the match on the boards played so far. If the teams are level, the tie-break is sudden death on the queen and its winner gets 1 point. A match is decided once both teams have B1 and B2; if the totals are level, enter a tie-break. Losers of Matches 5 and 6 swap sides in losers round 2 to avoid rematches. A single grand final decides the champion. Tap the play button on a match to start its countdown; tap a running timer to pause it, and a paused timer to resume or reset it (reset needs the match’s boards cleared). A chime plays when time is up (switch it off in Event details). Scores and running timers are kept in this browser only.</p>
 </section>
 
 <script>
@@ -697,6 +698,7 @@ function draw(){
 // ---- match timers
 S.t ||= {};
 const PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>';
+const PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="1"/><rect x="9.5" y="3" width="3" height="10" rx="1"/></svg>';
 const STOP = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1.5"/></svg>';
 const mmss = ms => { const t=Math.max(0,Math.ceil(ms/1000)); return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`; };
 // ---- time-up sound (Web Audio; unlocked by a tap, so it can play later)
@@ -741,8 +743,9 @@ function paintTimers(){
     if (!ready){ html = PLAY+`<span>${mmss(len)}</span>`; label = `Timer for ${name} is available once both teams are known`; }
     else if (blk!=null){ html = PLAY+`<span>${mmss(len)}</span>`; label = `Board ${times().out[id].board} is in use by ${mname(blk)}`; }
     else if (!t){ html = PLAY+`<span>${mmss(len)}</span>`; label = `Start ${S.len}-minute timer for ${name}`; }
+    else if (t.paused!=null){ cls="paused"; html = PAUSE+`<span>${mmss(t.paused)}</span>`; label = `Timer for ${name} is paused with ${mmss(t.paused)} left. Tap for options`; }
     else { const left = t.end-now;
-      if (left>0){ cls="run"; html = STOP+`<span>${mmss(left)}</span>`; label = `Stop timer for ${name}, ${mmss(left)} left`; }
+      if (left>0){ cls="run"; html = PAUSE+`<span>${mmss(left)}</span>`; label = `Timer for ${name}, ${mmss(left)} left. Tap to pause`; }
       else { cls="over"; html = STOP+"<span>Time</span>"; label = `Time is up for ${name}. Stop timer`;
         if (!t.rang){ t.rang = true; save(); if (now - t.end < 15000) chime(); } } }
     if (b.dataset.cls!==cls || b.dataset.h!==html){ b.innerHTML = html; b.dataset.h = html; b.dataset.cls = cls; b.className = "tm "+cls; }
@@ -753,9 +756,28 @@ document.addEventListener("click", e=>{
   const b = e.target.closest(".tm"); if (!b || b.disabled) return;
   const id = b.dataset.tm;
   unlockAudio();
-  if (S.t[id]) delete S.t[id]; else S.t[id] = {end: Date.now() + (+S.len||0)*60000};
-  save(); paintTimers();
+  timerAction(id);
 });
+async function timerAction(id){
+  const full = (+S.len||0)*60000, t = S.t[id], name = mname(id);
+  const set = v=>{ if (v) S.t[id] = v; else delete S.t[id]; save(); paintTimers(); update(); };
+  const ds = (S.bd||{})[id]||[];
+  const cleared = ![0,1,2].some(k=>ds[k] || filled(id,0,k) || filled(id,1,k));
+  const resetBtn = cleared ? [{label:"Reset", value:"reset"}] : [];
+  const resetNote = cleared ? "" : " Reset is only available once this match's boards are cleared in Record board.";
+  if (!t){ set({end: Date.now() + full}); return; }
+  if (t.paused==null && t.end - Date.now() > 0){ set({paused: Math.max(0, t.end - Date.now())}); return; }   // running: pause straight away
+  if (t.paused!=null){
+    const c = await ask(`${name} timer paused`, `${mmss(t.paused)} left on the clock. Resume it${cleared ? " or reset it to the full time" : ""}?${resetNote}`,
+      [...resetBtn, {label:"Resume", value:"resume", pri:true}]);
+    if (c==="resume" && S.t[id] && S.t[id].paused!=null) set({end: Date.now() + S.t[id].paused});
+    else if (c==="reset") set(null);
+    return;
+  }
+  const c = await ask(`Time is up for ${name}`, cleared ? "Reset the timer to the full time?" : `Record the board as “Time up” to finish it.${resetNote}`,
+    cleared ? [{label:"Cancel", value:null}, {label:"Reset", value:"reset", pri:true}] : [{label:"Cancel", value:null}, {label:"Record board", value:"rec", pri:true}]);
+  if (c==="reset") set(null); else if (c==="rec") openBoard(id);
+}
 const tick = setInterval(()=>{ if (Object.keys(S.t).length) paintTimers(); }, 250);
 
 // ---- live lane
@@ -1091,7 +1113,7 @@ async function loadFile(f){
 // Tie-break (only when level after the boards): sudden death on the queen; the winner gets 1 point.
 const BD = {id:null, k:0, e:"done", q:null, tw:null};
 const pts = (id,r,k)=>{ const v=parseFloat(sc(id,r,k)); return isNaN(v)?0:v; };
-function timeUp(id){ return !!(S.t && S.t[id] && S.t[id].end <= Date.now()); }
+function timeUp(id){ return !!(S.t && S.t[id] && S.t[id].paused==null && S.t[id].end <= Date.now()); }
 function recLabel(id){ return R[id] && R[id].win!=null ? "Edit record" : "Record board"; }
 const clampN = (v,max)=>Math.max(0, Math.min(max, parseInt(v)||0));
 const boardDone = (id,k)=>{ const d=((S.bd||{})[id]||[])[k]; if (d) return d.e!=="play"; return filled(id,0,k)||filled(id,1,k); };
@@ -1236,7 +1258,7 @@ function estimateEnd(now){
   const ids = Object.keys(M).map(Number);
   for (const id of ids){
     if (R[id].win!=null) fin[id] = -Infinity;
-    else if (S.t && S.t[id]) fin[id] = Math.max(now, now + (S.t[id].end - Date.now())/60000);
+    else if (S.t && S.t[id]) fin[id] = now + Math.max(0, (S.t[id].paused!=null ? S.t[id].paused : S.t[id].end - Date.now())/60000);
     else if (liveState(id)) fin[id] = now + len/2;           // under way with no timer: assume half done
   }
   for (const id in fin) if (fin[id] > -Infinity) boardFree[T.out[id].board] = Math.max(boardFree[T.out[id].board], fin[id]);
@@ -1528,7 +1550,7 @@ function nextSteps(){
     if (r.status==="tie") out.push({c:"now", t:`Play the tie-break in ${mname(id)}`, p:`${who(id)} are level. Put the queen in the centre and play sudden death, then record who won.`, a:[["Record tie-break",`rec:${id}:2`]]});
     else if (timeUp(id) && !(S.end||{})[id]) out.push({c:"now", t:`Time is up in ${mname(id)}`, p:`${who(id)}: record the board as “Time up” and tick “end the match”.`, a:[["Record board",`rec:${id}`]]});
     else if (!t) out.push({c:"live", t:`${mname(id)} is under way`, p:`${who(id)} (${liveState(id)||"started"}). Start the timer if play has begun, and record each board as it ends.`, a:[["Start timer",`timer:${id}`],["Record board",`rec:${id}`]]});
-    else out.push({c:"live", t:`${mname(id)} is under way`, p:`${who(id)}${liveState(id)?` (${liveState(id)})`:""} · ${mins((t.end-Date.now())/60000)} left on the timer. Record each board as it ends.`, a:[["Record board",`rec:${id}`]]});
+    else out.push({c:"live", t:`${mname(id)} is under way`, p:`${who(id)}${liveState(id)?` (${liveState(id)})`:""} · ${t.paused!=null ? `timer paused with ${mins(t.paused/60000)} left` : `${mins((t.end-Date.now())/60000)} left on the timer`}. Record each board as it ends.`, a:[["Record board",`rec:${id}`]]});
   }
   // matches that should already have started
   // a board is occupied while a match on it has recorded progress or a timer running (or run out)
