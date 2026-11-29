@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-11-29-2300">
+<meta name="app-version" content="2026-11-29-2305">
 <title>Double elimination bracket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -535,6 +535,16 @@ function solve(){
     R[id] = {seeds, win, status};
   }
 }
+// the other match currently using this match's scheduled board, if any
+function boardBlocker(id){
+  const T = times(), bd = T.out[id].board;
+  if (R[id].win!=null || liveState(id) || (S.t && S.t[id])) return null;
+  for (const x of Object.keys(M).map(Number)){
+    if (x===+id || T.out[x].board!==bd || !R[x] || R[x].win!=null) continue;
+    if (liveState(x) || (S.t && S.t[x])) return x;
+  }
+  return null;
+}
 function liveState(id){
   const r = R[id]; if (!r || r.win!=null || r.seeds.some(x=>x==null)) return null;
   const ds = (S.bd||{})[id]||[];
@@ -608,7 +618,7 @@ function update(){
       const any = [0,1,2].some(k=>filled(id,i,k));
       row.querySelector("output").textContent = any ? total(id,i) : "";
       row.classList.toggle("win", r.win===i); row.classList.toggle("lose", r.win===1-i);
-      const rb = document.querySelector(`[data-rec="${id}"]`); if (rb){ const ready = r.seeds.every(x=>x!=null); rb.disabled = !ready; rb.textContent = ready ? recLabel(id) : "Waiting for both teams"; }
+      const rb = document.querySelector(`[data-rec="${id}"]`); if (rb){ const ready = r.seeds.every(x=>x!=null); const blk = ready ? boardBlocker(id) : null; rb.disabled = !ready || blk!=null; rb.textContent = !ready ? "Waiting for both teams" : blk!=null ? `Board ${times().out[id].board} in use (${mname(blk)})` : recLabel(id); }
     });
     { const ds = (S.bd||{})[id]||[];
       [0,1].forEach(i=>[0,1].forEach(k=>{ const d = ds[k], el = $(`cs${id}-${i}-${k}`), on = !!d && d.q===i;
@@ -710,17 +720,26 @@ function chime(){
   } catch(e) {}
 }
 document.addEventListener("pointerdown", unlockAudio, {once:true});
+function paintRec(){
+  document.querySelectorAll("[data-rec]").forEach(rb=>{ const id = +rb.dataset.rec, r = R[id]; if (!r) return;
+    const ready = r.seeds.every(x=>x!=null), blk = ready ? boardBlocker(id) : null;
+    rb.disabled = !ready || blk!=null;
+    rb.textContent = !ready ? "Waiting for both teams" : blk!=null ? `Board ${times().out[id].board} in use (${mname(blk)})` : recLabel(id); });
+}
 function paintTimers(){
-  document.querySelectorAll("[data-rec]").forEach(b=>{ if (!b.disabled) b.textContent = recLabel(b.dataset.rec); });
+  paintRec();
+  
   const now = Date.now(), len = (+S.len||0)*60000;
   document.querySelectorAll(".tm").forEach(b=>{
     const id = b.dataset.tm, name = mname(id);
     const ready = R[id] && R[id].seeds.every(x=>x!=null);
     if (!ready && S.t[id]) { delete S.t[id]; save(); }
-    b.disabled = !ready;
+    const blk = ready ? boardBlocker(id) : null;
+    b.disabled = !ready || blk!=null;
     const t = S.t[id];
     let cls = "", html, label;
     if (!ready){ html = PLAY+`<span>${mmss(len)}</span>`; label = `Timer for ${name} is available once both teams are known`; }
+    else if (blk!=null){ html = PLAY+`<span>${mmss(len)}</span>`; label = `Board ${times().out[id].board} is in use by ${mname(blk)}`; }
     else if (!t){ html = PLAY+`<span>${mmss(len)}</span>`; label = `Start ${S.len}-minute timer for ${name}`; }
     else { const left = t.end-now;
       if (left>0){ cls="run"; html = STOP+`<span>${mmss(left)}</span>`; label = `Stop timer for ${name}, ${mmss(left)} left`; }
@@ -1486,7 +1505,7 @@ $("wzOpen").addEventListener("click", openWizard);
 document.addEventListener("keydown", e=>{ if ($("wz").hidden) return; if (e.key==="Escape") $("wz").hidden = true; else if (e.key==="Enter" && e.target.matches("#wz input:not([type=checkbox])")){ e.preventDefault(); $("wzNext").click(); } });
 
 // ---- what do I do next?
-function startTimer(id){ unlockAudio(); if (!S.t[id]) S.t[id] = {end: Date.now() + (+S.len||0)*60000}; save(); paintTimers(); }
+function startTimer(id){ if (boardBlocker(id)!=null) return; unlockAudio(); if (!S.t[id]) S.t[id] = {end: Date.now() + (+S.len||0)*60000}; save(); paintTimers(); }
 function nextSteps(){
   const T = times(), ids = Object.keys(M).map(Number), out = [];
   const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
