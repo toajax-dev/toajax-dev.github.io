@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-11-29-2110">
+<meta name="app-version" content="2026-11-29-2200">
 <title>Double elimination bracket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -253,6 +253,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .wzsum{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .wzsum li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 .wzsum b{color:var(--mute);font-weight:600}
+.wzopen{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:16px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);font-size:14px}
+.wzopen button{min-height:38px}
 .wzerr{color:var(--l)!important;font-weight:700;min-height:1.2em;margin:10px 0 0!important}
 .wzerr:empty{min-height:0;margin:0!important}
 .nxbox{max-width:560px;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
@@ -263,6 +265,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .nxlist li{border:1px solid var(--line);border-left:4px solid var(--c,var(--line));border-radius:10px;padding:10px 12px;display:grid;gap:6px}
 .nxlist li.now{--c:var(--l)}.nxlist li.live{--c:var(--amber)}.nxlist li.next{--c:var(--f)}.nxlist li.info{--c:var(--mute)}.nxlist li.done{--c:var(--w)}
 .nxlist b{font-size:15px}.nxlist p{margin:0;font-size:14px;color:var(--mute)}
+.nxlist li.cd{border:0;padding:6px 0;text-align:center}
+.cdrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cdc{background:var(--fbg);color:var(--f);border-radius:12px;padding:14px 4px;display:grid;gap:2px}
+.cdc b{font-size:clamp(28px,7vw,40px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.cdc span{font-size:13px;font-weight:600}
+.nxlist li.cd p{margin-top:8px}
 .nxacts{display:flex;flex-wrap:wrap;gap:8px}.nxacts button{min-height:36px;padding:0 12px;font-size:14px}
 .popbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .popbox h2{margin:0 0 6px;font-size:20px}.popbox p{margin:0 0 16px;color:var(--mute);overflow-wrap:anywhere}
@@ -1029,6 +1037,7 @@ async function loadFile(f){
   document.querySelectorAll("input[data-seed]").forEach(i=>i.value = S.names[+i.dataset.seed]);
   document.querySelectorAll("input[data-id]").forEach(i=>i.value = sc(i.dataset.id, +i.dataset.r, +i.dataset.k));
   update(); paintTimers(); live(true);
+  if (!$("wz").hidden){ $("wz").hidden = true; S.setupDone = true; FRESH = false; save(); }
   popup("File opened", `Loaded ${f.name}: ${S.event || "event"}, ${Object.keys(S.s).length ? "with saved scores" : "no scores yet"}.`);
   return true;
 }
@@ -1338,7 +1347,8 @@ const WZ = {step:0, d:null};
 const WZSTEPS = [
   {t:"Name your event", lead:"This appears at the top of the app and on the PDF.", body:d=>`<div class="wzgrid">
     <label class="full">Event name<input id="wzEvent" value="${esc(d.event)}" placeholder="e.g. Club carrom cup"></label>
-    <label class="full">Date<input id="wzDate" type="date" value="${esc(d.date)}"></label></div>`,
+    <label class="full">Date<input id="wzDate" type="date" value="${esc(d.date)}"></label></div>
+    <div class="wzopen"><span>Already have a saved bracket?</span><button type="button" id="wzOpenFile">Open saved file (JSON)</button></div>`,
    read:d=>{ d.event = $("wzEvent").value; d.date = $("wzDate").value; },
    check:d=> !d.event.trim() ? "Enter an event name." : !d.date ? "Choose the event date." : ""},
   {t:"Set the timing", lead:"Two boards play at once. Breaks come after Matches 10 & 11 and after Match 13.", body:d=>`<div class="wzgrid">
@@ -1373,6 +1383,7 @@ function wzPaint(){
   if (WZ.step===1){ const endTxt = ()=>{ st.read(d); const keep={start:S.start,len:S.len,gap:S.gap,brk:S.brk}; Object.assign(S,{start:d.start||"09:00",len:d.len,gap:d.gap,brk:d.brk}); const T=times(); Object.assign(S,keep); $("wzEnd").textContent = `With these settings the event ends about ${hm(T.end)} ${ap(T.end)}.`; };
     ["wzStart","wzLen","wzGap","wzBrk"].forEach(x=>$(x).addEventListener("input", endTxt)); endTxt(); }
   if (WZ.step===2) $("wzDraw").addEventListener("click", ()=>{ st.read(d); const a = d.names.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } d.names = a; wzPaint(); });
+  if (WZ.step===0) $("wzOpenFile").addEventListener("click", ()=>$("openJson").click());
   const f = $("wzBody").querySelector("input"); if (f) f.focus();
 }
 function openWizard(){
@@ -1411,22 +1422,27 @@ function nextSteps(){
     return {sub:"Tournament complete", items:out};
   }
   const known = id => R[id].seeds.every(x=>x!=null);
-  const live = ids.filter(id=>known(id) && liveState(id)).sort((a,b)=>T.out[a].a-T.out[b].a);
-  const ready = ids.filter(id=>known(id) && R[id].win==null && !liveState(id)).sort((a,b)=>T.out[a].a-T.out[b].a || T.out[a].board-T.out[b].board);
+  const started = id => !!liveState(id) || !!(S.t && S.t[id]);
+  const live = ids.filter(id=>known(id) && R[id].win==null && started(id)).sort((a,b)=>T.out[a].a-T.out[b].a);
+  const ready = ids.filter(id=>known(id) && R[id].win==null && !started(id)).sort((a,b)=>T.out[a].a-T.out[b].a || T.out[a].board-T.out[b].board);
   // matches being played
   for (const id of live){
     const r = R[id], t = S.t[id];
     if (r.status==="tie") out.push({c:"now", t:`Play the tie-break in ${mname(id)}`, p:`${who(id)} are level. Put the queen in the centre and play sudden death, then record who won.`, a:[["Record tie-break",`rec:${id}:2`]]});
     else if (timeUp(id) && !(S.end||{})[id]) out.push({c:"now", t:`Time is up in ${mname(id)}`, p:`${who(id)}: record the board as “Time up” and tick “end the match”.`, a:[["Record board",`rec:${id}`]]});
-    else if (!t) out.push({c:"live", t:`${mname(id)} is under way`, p:`${who(id)} (${liveState(id)}). Start the timer if play has begun, and record each board as it ends.`, a:[["Start timer",`timer:${id}`],["Record board",`rec:${id}`]]});
-    else out.push({c:"live", t:`${mname(id)} is under way`, p:`${who(id)} · ${mins((t.end-Date.now())/60000)} left on the timer. Record each board as it ends.`, a:[["Record board",`rec:${id}`]]});
+    else if (!t) out.push({c:"live", t:`${mname(id)} is under way`, p:`${who(id)} (${liveState(id)||"started"}). Start the timer if play has begun, and record each board as it ends.`, a:[["Start timer",`timer:${id}`],["Record board",`rec:${id}`]]});
+    else out.push({c:"live", t:`${mname(id)} is under way`, p:`${who(id)}${liveState(id)?` (${liveState(id)})`:""} · ${mins((t.end-Date.now())/60000)} left on the timer. Record each board as it ends.`, a:[["Record board",`rec:${id}`]]});
   }
   // matches that should already have started
-  const busy = new Set(live.map(id=>T.out[id].board));
-  const overdue = onDay ? ready.filter(id=>T.out[id].a <= now) : [];
+  // a board is occupied while a match on it has recorded progress or a timer running (or run out)
+  const busy = new Set([...live, ...ids.filter(id=>S.t && S.t[id] && R[id].win==null)].map(id=>T.out[id].board));
+  const overdue = onDay ? ready.filter(id=>T.out[id].a <= now && !(S.t && S.t[id])) : [];
   for (const id of overdue){
-    out.push({c:"now", t:`Start ${mname(id)} now`, p:`${who(id)} on Board ${T.out[id].board}. It was due at ${hm(T.out[id].a)} (${mins(now-T.out[id].a)} late).${(()=>{ const bd = T.out[id].board, o = 3-bd; if (!busy.has(bd)) return ""; return busy.has(o) ? " Both boards are in use, so start it as soon as one is free." : ` Board ${bd} is still busy, so use Board ${o} instead.`; })()}`, a:[["Start timer",`timer:${id}`],["Record board",`rec:${id}`]]});
-    const bd = T.out[id].board; busy.add(busy.has(bd) ? 3-bd : bd);
+    const bd = T.out[id].board, o = 3-bd, use = !busy.has(bd) ? bd : !busy.has(o) ? o : null;
+    const note = use===bd ? "" : use===o ? ` Board ${bd} is in use, so play it on Board ${o}.` : ` Both boards are in use, so start it as soon as one is free.`;
+    out.push({c:"now", t:`Start ${mname(id)} now`, p:`${who(id)} on Board ${bd}. It was due at ${hm(T.out[id].a)} (${mins(now-T.out[id].a)} late).${note}`,
+      a: use ? [["Start timer",`timer:${id}`],["Record board",`rec:${id}`]] : []});
+    if (use) busy.add(use);
   }
   // in a break?
   const brk = onDay && T.rows.find(r=>r.brk && now>=r.a && now<r.b);
@@ -1439,8 +1455,8 @@ function nextSteps(){
     for (const id of group){
       const free = !busy.has(T.out[id].board) && onDay && !brk;
       out.push({c:"next", t: before ? `First up: ${mname(id)} at ${at(id)}` : `Next: ${mname(id)} at ${at(id)}`,
-        p: `${who(id)}.` + (before ? ` The event starts in ${mins(T.rows[0].a-now)}; get both teams to the board.` : free ? ` Board ${T.out[id].board} is free, so you could start early.` : ""),
-        a: free || before ? [["Start timer",`timer:${id}`],["Record board",`rec:${id}`]] : [["Record board",`rec:${id}`]]});
+        p: `${who(id)}.` + (before ? ` The event starts in ${mins(T.rows[0].a-now)}; get both teams to the board.` : free ? ` Board ${T.out[id].board} is free, so you could start early.` : busy.has(T.out[id].board) ? ` Board ${T.out[id].board} is in use until the current match finishes.` : ""),
+        a: (free || before) ? [["Start timer",`timer:${id}`],["Record board",`rec:${id}`]] : []});
     }
   }
   if (!live.length && !ready.length) out.push({c:"info", t:"Waiting for results", p:"No match has both teams yet. Record the results of earlier matches to fill the next ones.", a:[]});
@@ -1453,7 +1469,26 @@ function nextSteps(){
   const sub = live.length ? `${live.length} match${live.length>1?"es":""} under way` : overdue.length ? "Matches are waiting to start" : upcoming.length ? `Next match at ${hm(T.out[upcoming[0]].a)}` : "";
   return {sub, items:out};
 }
+let nxTick = 0;
+function eventStartDate(){ if (!S.date) return null; const [h,m] = (S.start||"09:00").split(":").map(Number); const d = new Date(S.date+"T00:00"); d.setHours(h, m, 0, 0); return d; }
+function isEventDay(){ const d = new Date(), t = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; return !S.date || S.date===t; }
+function paintCountdown(){
+  const start = eventStartDate(), ms = start - Date.now();
+  if (ms <= 0){ $("nxList").innerHTML = `<li class="info"><b>The event date has passed</b><p>${esc(start.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}. Change the date in Event details to plan a new event.</p></li>`; return false; }
+  const sec = Math.floor(ms/1000), dd = Math.floor(sec/86400), hh = Math.floor(sec%86400/3600), mm = Math.floor(sec%3600/60), ss = sec%60;
+  const cell = (v,l)=>`<div class="cdc"><b>${String(v).padStart(2,"0")}</b><span>${l}</span></div>`;
+  $("nxList").innerHTML = `<li class="cd"><div class="cdrow">${cell(dd,dd===1?"day":"days")}${cell(hh,"hours")}${cell(mm,"min")}${cell(ss,"sec")}</div>
+    <p>until ${esc(S.event||"the event")} starts on ${esc(start.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}))} at ${esc(hm(start.getHours()*60+start.getMinutes()))} ${ap(start.getHours()*60)}</p></li>`;
+  return true;
+}
 function openNext(){
+  clearInterval(nxTick);
+  const allDone = Object.keys(M).every(id=>R[id].win!=null);
+  if (!isEventDay() && !allDone){
+    $("nxSub").textContent = "Countdown to the event";
+    if (paintCountdown()) nxTick = setInterval(()=>{ if ($("nx").hidden){ clearInterval(nxTick); return; } paintCountdown(); }, 1000);
+    $("nx").hidden = false; $("nxClose").focus(); return;
+  }
   const n = nextSteps();
   $("nxSub").textContent = n.sub;
   $("nxList").innerHTML = n.items.map(it=>`<li class="${it.c}"><b>${esc(it.t)}</b><p>${esc(it.p)}</p>${it.a.length?`<div class="nxacts">${it.a.map(([l,act],i)=>`<button class="${i===0?"pri":""}" data-nx="${esc(act)}">${esc(l)}</button>`).join("")}</div>`:""}</li>`).join("");
