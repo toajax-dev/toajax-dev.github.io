@@ -25,7 +25,7 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
 .meta{color:var(--mute);margin:6px 0 0}
 .set{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
 label.f{display:grid;gap:2px;font-size:13px;color:var(--mute)}
-input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:44px}
+input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 10px;min-height:38px}
 input:focus-visible,button:focus-visible{outline:2px solid var(--f);outline-offset:1px}
 .set input{width:96px}.set input[type=time]{width:130px}.set input.wide{width:200px}
 button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
@@ -51,12 +51,12 @@ button.pri{background:var(--f);border-color:var(--f);color:var(--bg)}
 .g6{display:grid;grid-template-columns:24px minmax(0,1fr) 42px 42px 42px 44px;align-items:center}
 .hdr{font-size:12px;color:var(--c);padding:2px 0;border-bottom:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
 .hdr span{text-align:center}.hdr span:nth-child(2){text-align:left}
-.row{min-height:46px;border-bottom:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.row{min-height:40px;border-bottom:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
 .row:last-child{border-bottom:0}
 .row .sd{text-align:center;font-size:13px;color:var(--mute)}
 .row .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
 .row .nm.tbd{font-weight:400;color:var(--mute);font-size:14px}
-.row input{width:40px;min-height:36px;padding:4px;text-align:center;justify-self:center;font-variant-numeric:tabular-nums;border-color:color-mix(in srgb,var(--c) 35%,transparent)}
+.row input{width:40px;min-height:30px;height:30px;padding:2px 4px;text-align:center;justify-self:center;font-variant-numeric:tabular-nums;border-color:color-mix(in srgb,var(--c) 35%,transparent)}
 .row output{text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
 .row input[readonly]{background:color-mix(in srgb,var(--bg) 55%,transparent);border-color:transparent;font-weight:600;cursor:pointer;color:var(--ink)}
 .row input[readonly]:focus{outline:none}
@@ -84,9 +84,9 @@ button.pri{background:var(--f);border-color:var(--f);color:var(--bg)}
 .seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px rgb(0 0 0/.12);color:var(--f)}
 .lanes{display:grid;width:max-content;border-top:1px solid var(--line)}
 .lanes>*{padding:12px 14px;border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
-.lanes .lab{position:sticky;left:0;z-index:2;background:var(--bg);font-weight:800;color:var(--ink);font-size:24px;line-height:1.1;white-space:nowrap;border-left:0;display:flex;align-items:center}
+.lanes .lab{position:sticky;left:0;z-index:2;background:var(--bg);font-weight:800;color:var(--ink);font-size:20px;line-height:1.1;white-space:nowrap;border-left:0;display:flex;align-items:center}
 .lanes .lh{position:sticky;top:0;z-index:1;background:var(--bg)}
-.lanes .lh b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lanes .lh b{display:block;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lanes .lh span{font-size:13px;color:var(--mute);white-space:nowrap}
 .lanes .alt{background:var(--panel)}
 .lanes .lh.alt{background:var(--panel)}
@@ -95,7 +95,7 @@ button.pri{background:var(--f);border-color:var(--f);color:var(--bg)}
 .lanes .brk span{font-weight:400;font-size:13px;white-space:nowrap}
 .finals .col:empty{display:none}
 .filt{display:inline-flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-left:16px;vertical-align:bottom}
-select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:44px;min-width:180px}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 10px;min-height:38px;min-width:180px}
 select:focus-visible{outline:2px solid var(--f);outline-offset:1px}
 .tsum{margin:10px 0 0;font-weight:600;min-height:1.5em}
 .tsum b{color:var(--f)}
@@ -136,14 +136,14 @@ body.mob .icons{max-width:104px}
 .left2 .step input{width:60px}.left2 .step button{width:42px}
 .chk{display:flex;align-items:center;gap:10px;font-weight:600;margin:0 0 12px;min-height:44px;cursor:pointer}
 .set .chk{align-self:flex-end;margin:0}
-.chk input{width:22px;height:22px;min-height:0;accent-color:var(--f)}
+.chk input{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--f)}
 .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
 .hint:empty{display:none}
 button:disabled{opacity:.5;cursor:not-allowed}
 .seg button:disabled{opacity:.45;cursor:not-allowed}
 .bdres.err{background:var(--ambg);color:var(--amber)}
 .step{display:flex;gap:6px;align-items:center}
-.step input{width:72px;text-align:center;font-weight:800;font-size:18px}
+.step input{height:38px;width:72px;text-align:center;font-weight:800;font-size:18px}
 .step button{width:48px;padding:0;font-size:20px}
 .bdres{background:var(--fbg);color:var(--f);border-radius:10px;padding:12px 14px;margin:4px 0 14px}
 .bdres b{font-size:22px;display:block;line-height:1.2}
@@ -186,14 +186,14 @@ body.mob .cards{gap:18px}
 body.mob .finals{flex-direction:column}
 body.mob .finals .col,body.mob .champ{width:100%}
 body.mob .g6{grid-template-columns:22px minmax(0,1fr) 46px 46px 46px 46px}
-body.mob .row input{width:42px;min-height:40px}
+body.mob .row input{width:42px;min-height:32px;height:32px}
 body.mob .lanes{display:block;width:auto;border:0}
 body.mob .lanes>*{border-left:0;padding:10px 0;box-shadow:none}
 body.mob .lanes .lab,body.mob .lanes .free{display:none}
 body.mob .lanes .alt{background:transparent}
 body.mob .lanes .lh{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:10px 12px;margin-top:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 body.mob .lanes .lh.alt{background:var(--panel)}
-body.mob .lanes .lh b{font-size:22px}
+body.mob .lanes .lh b{font-size:20px}
 body.mob .lanes .lh em.live{margin-top:0}
 body.mob .lanes .brk{flex-direction:row;flex-wrap:wrap;gap:4px 10px;padding:10px 12px;margin-top:14px;border-radius:8px}
 body.mob .lanes .now{background:transparent!important;box-shadow:none}
