@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-11-29-1915">
+<meta name="app-version" content="2026-11-29-1930">
 <title>Double elimination bracket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -47,7 +47,7 @@ button.pri{background:var(--f);border-color:var(--f);color:var(--bg)}
 .swnav{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 0}
 .swnav[hidden]{display:none}
 .swnav>button{width:44px;min-height:44px;padding:0;font-size:22px;border-radius:50%}
-.tpPage .swnav,body.mob .swnav{display:none!important}
+body.mob .swnav{display:none!important}
 .track{position:relative;display:flex;gap:28px;width:max-content;padding-top:4px}
 .track>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .col{display:flex;flex-direction:column;justify-content:space-around;gap:18px;width:272px}
@@ -157,11 +157,6 @@ select:focus-visible{outline:2px solid var(--f);outline-offset:1px}
 #thm .i-dark,#thm .i-light{display:none}
 #thm[data-t=dark] .i-auto,#thm[data-t=light] .i-auto{display:none}
 #thm[data-t=dark] .i-dark,#thm[data-t=light] .i-light{display:inline}
-.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:65;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--f);background:var(--f);color:var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgb(0 0 0/.28)}
-.fab svg{width:24px;height:24px}
-.fab:hover{filter:brightness(1.08)}
-.fab[aria-pressed=true]{background:var(--bg);color:var(--f)}
-body{padding-bottom:84px}
 .popbox{border:1px solid light-dark(transparent,#5b6568)}
 .focusbtn{display:inline-flex;align-items:center;gap:8px;margin-left:12px;vertical-align:middle;border-radius:20px;border-color:var(--f);color:var(--f);background:var(--bg);font-weight:800}
 .focusbtn svg{width:18px;height:18px}
@@ -189,23 +184,10 @@ body.mob .focusbtn{margin:10px 0 0;width:100%;justify-content:center}
 .fxdots button[aria-current=true]{background:var(--f);width:26px;border-radius:6px}
 .upd{position:fixed;left:50%;top:calc(var(--hh,0px) + 10px);transform:translateX(-50%);z-index:66;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;max-width:calc(100vw - 24px);background:var(--bg);color:var(--ink);border:1px solid var(--f);border-radius:12px;padding:10px 12px 10px 16px;box-shadow:0 6px 24px rgb(0 0 0/.2);font-weight:600}
 .upd button{min-height:36px}
-.tpBack{position:fixed;inset:0;z-index:70;background:rgb(0 0 0/.3);opacity:0;transition:opacity .28s}
-.tpBack.open{opacity:1}
-.tp{position:fixed;top:0;right:0;bottom:0;z-index:71;width:min(440px,92vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgb(0 0 0/.25);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .28s ease}
-.tp.open{transform:none}
-@media(prefers-reduced-motion:reduce){.tp,.tpBack{transition:none}}
-.tpHead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
-.tpHead b{font-size:18px}.tpHead span{color:var(--mute);font-size:13px;flex:1}
-.tpHead button{min-height:40px;width:40px;padding:0;font-size:16px}
-.tpInner{position:relative;flex:1;margin:12px;overflow:hidden;cursor:zoom-in;border-radius:8px;background:var(--bg);outline:1px solid var(--line)}
-.tpPage{background:var(--bg);pointer-events:none;transform-origin:0 0}
-.tpPage .scroll{overflow:visible!important}
-.tpPage .band{margin-left:0!important;margin-right:0!important}
-.tpPage header.hdr{position:static}
-.tpView{position:absolute;border:2px solid var(--f);background:color-mix(in srgb,var(--f) 12%,transparent);border-radius:3px;pointer-events:none}
 header.hdr{position:sticky;top:0;z-index:40;background:var(--bg);max-width:none;padding-top:14px;padding-bottom:12px;border-bottom:1px solid transparent;transition:border-color .2s,box-shadow .2s}
 header.hdr.stuck{border-bottom-color:var(--line);box-shadow:0 4px 14px rgb(0 0 0/.08)}
-header.hdr>.titlerow{max-width:1240px;margin:0 auto}
+header.hdr>
+.titlerow{max-width:1240px;margin:0 auto}
 header.hdr h1{font-size:clamp(24px,3.2vw,34px)}
 header.hdr .meta{margin:4px 0 0}
 header.hdr .pace{margin:8px 0 0;min-height:32px;padding:4px 12px;font-size:13px}
@@ -337,7 +319,6 @@ body.mob .note{font-size:14px}
     </div>
   </div>
 </header>
-<button id="thumb" class="fab" aria-pressed="false" aria-label="Overview of the whole page" title="Overview of the whole page"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button>
 <div class="fx" id="fx" hidden>
   <div class="fxbox" role="dialog" aria-modal="true" aria-labelledby="fxT">
     <div class="fxhead"><div><h2 id="fxT">Focus</h2><p id="fxSub"></p></div><button id="fxClose" aria-label="Close focus view">✕</button></div>
@@ -346,12 +327,6 @@ body.mob .note{font-size:14px}
   </div>
 </div>
 <div class="upd" id="upd" hidden role="status"><span>A newer version of this bracket app is available.</span><button class="pri" id="updGo">Reload</button><button id="updLater">Later</button></div>
-<div class="tpBack" id="tpBack" hidden></div>
-<aside class="tp" id="tp" hidden aria-label="Whole page overview">
-  <div class="tpHead"><b>Whole page</b><span>Tap any part to go there</span><button id="tpClose" aria-label="Close overview">✕</button></div>
-  <div class="tpInner" id="tpInner"><div></div></div>
-  <div class="tpView" id="tpView"></div>
-</aside>
 <div id="bd" class="pop" hidden><form class="popbox bdbox" id="bdForm" role="dialog" aria-modal="true" aria-labelledby="bdT">
   <h2 id="bdT">Record board</h2>
   <p class="bdsub" id="bdSub"></p>
@@ -1169,58 +1144,6 @@ function applyTheme(){
 $("thm").addEventListener("click", ()=>{ S.theme = {auto:"dark", dark:"light", light:"auto"}[S.theme||"auto"]; save(); applyTheme(); });
 applyTheme();
 
-// ---- overview: a slide-in panel with a miniature of the whole page
-let TP = null;
-function buildThumb(){
-  const inner = $("tpInner");
-  const wrap = document.createElement("div"); wrap.className = "tpPage"; wrap.style.width = document.documentElement.clientWidth + "px";
-  for (const n of document.body.children){
-    if (n.tagName==="SCRIPT" || n.matches("#tp,#tpBack,#pop,#bd,#nojs,#thumb,#fx,input") || n.hidden) continue;
-    const c = n.cloneNode(true);
-    // copy live values of this node's inputs into its copy
-    const src = n.querySelectorAll("input, select"), dst = c.querySelectorAll("input, select");
-    dst.forEach((d,i)=>{ const o = src[i]; if (!o) return; if (o.type==="checkbox") d.checked = o.checked; else { d.setAttribute("value", o.value); if (d.tagName==="SELECT") d.value = o.value; } });
-    wrap.appendChild(c);
-  }
-  wrap.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));
-  wrap.inert = true;
-  inner.replaceChildren(wrap);
-  const cw = Math.max(wrap.scrollWidth + 40, document.documentElement.clientWidth), ch = wrap.scrollHeight;
-  const box = inner.getBoundingClientRect();
-  const z = Math.min(box.width / cw, box.height / ch);
-  wrap.style.width = cw + "px"; wrap.style.zoom = z;
-  TP = {z};
-  paintView();
-}
-function paintView(){
-  if (!TP || $("tp").hidden) return;
-  const v = $("tpView"), z = TP.z, inner = $("tpInner");
-  v.style.left = (inner.offsetLeft + scrollX*z) + "px"; v.style.top = (inner.offsetTop + scrollY*z) + "px";
-  v.style.width = (innerWidth*z) + "px"; v.style.height = (innerHeight*z) + "px";
-}
-function openThumb(){
-  draw(); $("tp").hidden = false; $("tpBack").hidden = false;
-  requestAnimationFrame(()=>{ buildThumb(); requestAnimationFrame(()=>{ $("tp").classList.add("open"); $("tpBack").classList.add("open"); }); });
-  $("thumb").setAttribute("aria-pressed","true"); $("tpClose").focus();
-}
-function closeThumb(){
-  $("tp").classList.remove("open"); $("tpBack").classList.remove("open"); $("thumb").setAttribute("aria-pressed","false");
-  const done = ()=>{ $("tp").hidden = true; $("tpBack").hidden = true; $("tpInner").replaceChildren(); };
-  matchMedia("(prefers-reduced-motion: reduce)").matches ? done() : setTimeout(done, 280);
-}
-$("thumb").addEventListener("click", ()=> $("tp").hidden ? openThumb() : closeThumb());
-$("tpClose").addEventListener("click", closeThumb);
-$("tpBack").addEventListener("click", closeThumb);
-$("tpInner").addEventListener("click", e=>{
-  if (!TP) return;
-  const r = $("tpInner").getBoundingClientRect();
-  const x = (e.clientX - r.left) / TP.z, y = (e.clientY - r.top) / TP.z;
-  window.scrollTo({left: Math.max(0, x - innerWidth/2), top: Math.max(0, y - innerHeight/3), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
-  closeThumb();
-});
-addEventListener("scroll", paintView, {passive:true});
-addEventListener("resize", ()=>{ if (!$("tp").hidden) buildThumb(); });
-document.addEventListener("keydown", e=>{ if (e.key==="Escape" && !$("tp").hidden) closeThumb(); });
 
 // ---- focus: swipeable cards for matches in progress, or the next matches due
 function focusSet(){
