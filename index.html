@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-11-29-2240">
+<meta name="app-version" content="2026-11-29-2300">
 <title>Double elimination bracket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -96,7 +96,7 @@ body.mob .swnav{display:none!important}
 .champ div.tbd{font-size:18px;font-weight:400;color:var(--mute)}
 .sched{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .sched{font-size:14px}
-.sched li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:2px 16px;padding:8px 0;border-bottom:1px solid var(--line)}
+.sched li{display:grid;grid-template-columns:160px minmax(0,1fr);gap:2px 16px;padding:8px 0;border-bottom:1px solid var(--line)}
 .sched .t{font-size:16px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sched .m{display:grid;gap:4px}
 .sched .m p{margin:0}.sched .m b{display:inline-block;min-width:62px;color:var(--mute);font-weight:600}
@@ -120,7 +120,8 @@ body.mob .swnav{display:none!important}
 .lanes .brk span{font-weight:400;font-size:13px;white-space:nowrap}
 .finals .col:empty{display:none}
 .pace{display:inline-flex;align-items:center;gap:8px;margin-left:16px;vertical-align:middle;min-height:40px;padding:6px 14px;border-radius:20px;font-size:14px;font-weight:600;background:var(--panel);color:var(--mute)}
-.pace b{font-weight:800}
+.pace b{font-weight:800;white-space:nowrap}
+.pace .est{font-weight:700;white-space:nowrap}
 .pace::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
 .pace.on{background:var(--wbg);color:var(--w)}
 .pace.ahead{background:var(--fbg);color:var(--f)}
@@ -512,8 +513,10 @@ function times(){
   });
   return {out, rows, end: rows.filter(r=>!r.brk).at(-1).b};
 }
-const hm = x => { const h=Math.floor(x/60)%24, m=x%60; return `${(h+11)%12+1}:${String(m).padStart(2,"0")}`; };
 const ap = x => (Math.floor(x/60)%24)<12 ? "AM" : "PM";
+const hm0 = x => { x = Math.round(x); const h=Math.floor(x/60)%24, m=x%60; return `${(h+11)%12+1}:${String(m).padStart(2,"0")}`; };
+const hm = x => `${hm0(x)} ${ap(x)}`;
+const hmr = (a,b) => ap(a)===ap(b) ? `${hm0(a)}–${hm0(b)} ${ap(b)}` : `${hm(a)}–${hm(b)}`;
 
 // ---- results
 function total(id,r){ let t=0; for (let k=0;k<3;k++){ const v=parseFloat(sc(id,r,k)); if(!isNaN(v)) t+=v; } return t; }
@@ -589,14 +592,14 @@ function update(){
   solve(); const T = times();
   $("title").textContent = S.event.trim() || "Double elimination bracket";
   const d = S.date ? new Date(S.date+"T00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"}) : "";
-  $("meta").textContent = [d, "8 players", `${hm(T.rows[0].a)} ${ap(T.rows[0].a)} start`, `ends ${hm(T.end)} ${ap(T.end)}`, "2 boards"].filter(Boolean).join("  ·  ");
-  $("sumEvent").textContent = `${S.event.trim()||"Untitled"} · ${d||"no date"} · ${hm(T.rows[0].a)} ${ap(T.rows[0].a)} start · ${S.len} min matches · ${S.gap} min changeover · ${S.brk} min breaks`;
-  $("sumSched").textContent = `${hm(T.rows[0].a)}–${hm(T.end)} · ${T.rows.filter(r=>!r.brk).length} time slots · ${T.rows.filter(r=>r.brk).length} breaks`;
+  $("meta").textContent = [d, "8 players", `${hm(T.rows[0].a)} start`, `ends ${hm(T.end)}`, "2 boards"].filter(Boolean).join("  ·  ");
+  $("sumEvent").textContent = `${S.event.trim()||"Untitled"} · ${d||"no date"} · ${hm(T.rows[0].a)} start · ${S.len} min matches · ${S.gap} min changeover · ${S.brk} min breaks`;
+  $("sumSched").textContent = `${hmr(T.rows[0].a, T.end)} · ${T.rows.filter(r=>!r.brk).length} time slots · ${T.rows.filter(r=>r.brk).length} breaks`;
   $("sumTeam").textContent = S.names.map((n,i)=>`${i+1} ${pname(i+1)}`).join(" · ");
   let played = 0;
   for (let id=1; id<=14; id++){
     const r = R[id], t = T.out[id];
-    document.querySelector(`#c${id} .when`).textContent = `${hm(t.a)}–${hm(t.b)} · Board ${t.board}`;
+    document.querySelector(`#c${id} .when`).textContent = `${hmr(t.a, t.b)} · Board ${t.board}`;
     [0,1].forEach(i=>{
       const row = $(`r${id}-${i}`), seed = r.seeds[i], nm = row.querySelector(".nm");
       row.querySelector(".sd").textContent = seed ?? "";
@@ -652,8 +655,8 @@ function update(){
     $("tsum").innerHTML = `<b>${esc(pname(tf))}</b> · ${w} won, ${l} lost · ${esc(state)}`;
   } else $("tsum").textContent = "";
   $("sched").innerHTML = T.rows.filter(row=> tf==null || (!row.brk && row.ids.some(inv))).map(row=> row.brk
-    ? `<li class="brk"><span class="t">${hm(row.a)}–${hm(row.b)}</span><div class="m"><p>Break · ${S.brk} min</p></div></li>`
-    : `<li><span class="t">${hm(row.a)}–${hm(row.b)}</span><div class="m">${row.ids.map((id,j)=>{
+    ? `<li class="brk"><span class="t">${hmr(row.a, row.b)}</span><div class="m"><p>Break · ${S.brk} min</p></div></li>`
+    : `<li><span class="t">${hmr(row.a, row.b)}</span><div class="m">${row.ids.map((id,j)=>{
         const r=R[id], who=[0,1].map(i=>r.seeds[i]!=null?pname(r.seeds[i]):"TBD").map(esc).join(" v ");
         const res = r.win!=null ? ` · ${esc(pname(r.seeds[r.win]))} won ${total(id,r.win)}–${total(id,1-r.win)}` : "";
         const lv = liveState(id) ? ` · <span class="lv">In progress</span>` : r.win!=null ? ` · <span class="fn">Finished</span>` : "";
@@ -661,7 +664,7 @@ function update(){
       }).filter((_,j)=> tf==null || inv(row.ids[j])).join("")}</div></li>`).join("");
   $("msg").textContent = `${played} of 14 matches decided`;
   T.rows.forEach((row,i)=>{ const el = document.querySelector(`[data-lane="${i}"]`); if (!el) return;
-    if (row.brk) el.querySelector("span").textContent = `${hm(row.a)}–${hm(row.b)}`;
+    if (row.brk) el.querySelector("span").textContent = `${hmr(row.a, row.b)}`;
     else { el.querySelector("b").textContent = hm(row.a); el.querySelector("span").textContent = `to ${hm(row.b)}  ·  slot ${T.rows.slice(0,i+1).filter(r=>!r.brk).length}`; } });
   if (typeof pace === "function") try { pace(); } catch(e) {}
   try { paintTimers(); } catch(e) {}
@@ -753,7 +756,7 @@ function live(scrollIfChanged){
     const r = rows[idx];
     if (r.brk){ badge = `Break · until ${hm(r.b)}`; txt = `Break until ${hm(r.b)} (${left(r.b-now)} left).`; }
     else if (now < r.b){ const slot = rows.slice(0,idx+1).filter(x=>!x.brk).length;
-      due = r.ids; badge = `Scheduled now · until ${hm(r.b)}`; txt = `Scheduled now: slot ${slot}, ${hm(r.a)}–${hm(r.b)}, ${r.ids.map(mname).join(" and ")}.`; }
+      due = r.ids; badge = `Scheduled now · until ${hm(r.b)}`; txt = `Scheduled now: slot ${slot}, ${hmr(r.a, r.b)}, ${r.ids.map(mname).join(" and ")}.`; }
     else { const nx = rows[idx+1]; badge = `Changeover · next at ${hm(nx.a)}`; txt = `Changeover: next lane starts at ${hm(nx.a)}.`; }
   }
   document.querySelectorAll("#lanes .now").forEach(x=>x.classList.remove("now"));
@@ -765,7 +768,7 @@ function live(scrollIfChanged){
     const on = due.includes(id), r = rows[idx];
     $("c"+id).classList.toggle("due", on);
     const tag = $("due"+id); tag.classList.toggle("on", on);
-    tag.textContent = on ? `Scheduled now · ${hm(r.a)}–${hm(r.b)}${R[id] && R[id].win!=null ? " · result entered" : ""}` : "";
+    tag.textContent = on ? `Scheduled now · ${hmr(r.a, r.b)}${R[id] && R[id].win!=null ? " · result entered" : ""}` : "";
   }
   $("nowtxt").textContent = txt; $("jump").hidden = idx<0;
   if (idx!==liveIdx){ liveIdx = idx; if (scrollIfChanged) toNow(); }
@@ -833,11 +836,11 @@ $("clear").addEventListener("click", ()=>{
 $("copy").addEventListener("click", async ()=>{
   const T = times(), lines = [`${$("title").textContent} — ${$("meta").textContent}`, ""];
   T.rows.forEach(row=>{
-    if (row.brk){ lines.push(`${hm(row.a)}–${hm(row.b)}  Break`); return; }
+    if (row.brk){ lines.push(`${hmr(row.a, row.b)}  Break`); return; }
     row.ids.forEach((id,j)=>{
       const r=R[id], who=[0,1].map(i=>r.seeds[i]!=null?pname(r.seeds[i]):"TBD");
       const sc2=[0,1].map(i=>[0,1,2].map(k=>sc(id,i,k)||"-").join("/")+` = ${total(id,i)}`);
-      lines.push(`${hm(row.a)}–${hm(row.b)}  Board ${j+1}  ${mname(id)}: ${who[0]} (${sc2[0]}) v ${who[1]} (${sc2[1]})${r.win!=null?`  → ${who[r.win]}`:""}`);
+      lines.push(`${hmr(row.a, row.b)}  Board ${j+1}  ${mname(id)}: ${who[0]} (${sc2[0]}) v ${who[1]} (${sc2[1]})${r.win!=null?`  → ${who[r.win]}`:""}`);
     });
   });
   lines.push("", "Champion: " + (R[14].win!=null ? pname(R[14].seeds[R[14].win]) : "TBD"));
@@ -863,7 +866,7 @@ function sheetOps(){
     tx(x+17,top+6.6,"Player",5.8,stroke);
     COLS.slice(2).forEach(([n,ox,w],i)=>tx(x+ox+w/2-.5,top+6.6,["B1","B2","TB","Total"][i],5.8,stroke,`text-anchor="middle"${i==3?' font-weight="bold"':""}`));
     tx(x,top-3,mname(id),7,stroke,'font-weight="bold"');
-    tx(x+BW,top-3,`${hm(t.a)}–${hm(t.b)}  ·  Board ${t.board}`,6.8,stroke,'font-weight="bold" text-anchor="end"');
+    tx(x+BW,top-3,`${hmr(t.a, t.b)}  ·  Board ${t.board}`,6.8,stroke,'font-weight="bold" text-anchor="end"');
     [0,1].forEach(i=>{
       const y=top+HD+i*RH+10.8, seed=r.seeds[i], win=r.win===i;
       if (seed!=null){ tx(x+7,y,String(seed),7.5,"#222222","text-anchor=\"middle\""); tx(x+16,y,clip(pname(seed),68,8),8,"#222222",win?'font-weight="bold"':""); }
@@ -879,7 +882,7 @@ function sheetOps(){
   // header
   tx(22,30,"Double elimination bracket",16,"#222222",'font-weight="bold"');
   const breaks = T.rows.filter(r=>r.brk).length;
-  tx(22,44,`8 teams  ·  Start ${hm(T.rows[0].a)} ${ap(T.rows[0].a)}  ·  ${S.len}-min matches + ${S.gap}-min changeover${breaks?` + ${breaks===1?"one":breaks===2?"two":breaks} ${S.brk}-min break${breaks>1?"s":""}`:""}  ·  2 boards  ·  scores: B1, B2 + tie-break (TB)`,8.5,GREY);
+  tx(22,44,`8 teams  ·  Start ${hm(T.rows[0].a)}  ·  ${S.len}-min matches + ${S.gap}-min changeover${breaks?` + ${breaks===1?"one":breaks===2?"two":breaks} ${S.brk}-min break${breaks>1?"s":""}`:""}  ·  2 boards  ·  scores: B1, B2 + tie-break (TB)`,8.5,GREY);
   const d = S.date ? new Date(S.date+"T00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"}) : "";
   [["Event",24,S.event.trim()],["Date",42,d]].forEach(([l,y,v])=>{ tx(560,y,l,9,"#222222"); poly([[592,y+5],[805,y+5]],"#BBBBBB",.7); if(v) tx(596,y,clip(v,205,10),10,"#222222"); });
   // winners
@@ -911,7 +914,7 @@ function sheetOps(){
     T.rows.forEach(row=>{
       const w=row.brk?bw:cw;
       if (row.brk){ rect(cx,ry,w,14,"#FAEEDA","#BBBBBB",.5,0); tx(cx+w/2,ry+10,r==0?"Break":`${S.brk} min`,6.5,"#854F0B",`text-anchor="middle"${r==0?' font-weight="bold"':""}`); }
-      else if (r==0){ rect(cx,ry,w,14,"#F1EFE8","#BBBBBB",.5,0); tx(cx+w/2,ry+10,`${hm(row.a)}–${hm(row.b)}`,7.5,"#222222",'text-anchor="middle" font-weight="bold"'); }
+      else if (r==0){ rect(cx,ry,w,14,"#F1EFE8","#BBBBBB",.5,0); tx(cx+w/2,ry+10,`${hmr(row.a, row.b)}`,7.5,"#222222",'text-anchor="middle" font-weight="bold"'); }
       else { const id=row.ids[r-1]; rect(cx,ry,w,14,null,"#BBBBBB",.5,0);
         const colr = !id ? "#AAAAAA" : M[id][0]==="w" ? TEAL[1] : M[id][0]==="l" ? CORAL[1] : PURP[1];
         tx(cx+w/2,ry+10,id?mname(id):"—",7.5,colr,'text-anchor="middle"'); }
@@ -1206,6 +1209,32 @@ $("bdSave").addEventListener("click", bdSaveNow);
 document.addEventListener("keydown", e=>{ if ($("bd").hidden) return; if (e.key==="Escape") bdClose(); else if (e.key==="Enter" && e.target.matches("#bd input")){ e.preventDefault(); bdSaveNow(); } });
 
 // ---- pace: on, ahead of or behind schedule (event date only)
+// estimated finish: replay the remaining matches from now, on their scheduled boards,
+// respecting results they depend on, the changeover, the breaks and the scheduled start times
+function estimateEnd(now){
+  const T = times(), len = +S.len||0, gap = +S.gap||0, brk = +S.brk||0;
+  const fin = {}, boardFree = {1:now, 2:now};
+  const ids = Object.keys(M).map(Number);
+  for (const id of ids){
+    if (R[id].win!=null) fin[id] = -Infinity;
+    else if (S.t && S.t[id]) fin[id] = Math.max(now, now + (S.t[id].end - Date.now())/60000);
+    else if (liveState(id)) fin[id] = now + len/2;           // under way with no timer: assume half done
+  }
+  for (const id in fin) if (fin[id] > -Infinity) boardFree[T.out[id].board] = Math.max(boardFree[T.out[id].board], fin[id]);
+  let barrier = -Infinity, sinceBreak = [];
+  for (const row of T.rows){
+    if (row.brk){ const e = Math.max(now, ...sinceBreak.map(id=>fin[id])); if (e > row.a) barrier = Math.max(barrier, e + brk); sinceBreak = []; continue; }
+    for (const id of row.ids){
+      if (fin[id]===undefined){
+        const deps = M[id][2].filter(src=>src[0]!=="s").map(src=>fin[src[1]]);
+        const start = Math.max(row.a, now, barrier, boardFree[row.board||T.out[id].board] + gap, ...deps.map(x=>x + gap));
+        fin[id] = start + len; boardFree[T.out[id].board] = fin[id];
+      }
+      sinceBreak.push(id);
+    }
+  }
+  return Math.max(...ids.map(id=>fin[id]).filter(x=>x>-Infinity), now);
+}
 function pace(){
   const el = $("pace"), T = times(), d = new Date();
   const today = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -1224,9 +1253,12 @@ function pace(){
     } else if (early.length){
       const lead = Math.round(Math.max(...early.map(id=>T.out[id].a - now)));
       cls = "ahead"; html = `<b>Ahead of schedule</b><span class="pd"> · ${early.length} match${early.length>1?"es":""} started early (up to ${lead<1?"a minute":lead+" min"})</span>`;
-    } else if (now < T.rows[0].a){ html = `Starts at ${hm(T.rows[0].a)} ${ap(T.rows[0].a)}`; }
+    } else if (now < T.rows[0].a){ html = `Starts at ${hm(T.rows[0].a)}`; }
     else { cls = "on"; html = "<b>On schedule</b>"; }
   }
+  if (cls && cls!=="on" || (cls==="on" && !ids.every(decided))){
+    const e = Math.round(estimateEnd(now)); html += ` <span class="est">· Tournament est. finish ${hm(e)}${e>=T.end+1?` (${e-T.end} min late)`:e<=T.end-1?` (${T.end-e} min early)`:""}</span>`;
+  } else if (!cls && (!S.date || S.date===today) && now < T.rows[0].a) html += ` <span class="est">· ends ${hm(T.end)}</span>`;
   el.className = "pace" + (cls ? " "+cls : ""); el.innerHTML = html;
 }
 const paceTick = setInterval(pace, 15000);
@@ -1416,7 +1448,7 @@ const WZSTEPS = [
     const dt = d.date ? new Date(d.date+"T00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"}) : "";
     const first = [[1,8],[4,5]].map(([a,b])=>`${esc(d.names[a-1])} v ${esc(d.names[b-1])}`).join(" · ");
     return `<ul class="wzsum"><li><b>Event</b><span>${esc(d.event)}</span></li><li><b>Date</b><span>${esc(dt)}</span></li>
-      <li><b>Timing</b><span>${hm(T.rows[0].a)} ${ap(T.rows[0].a)} start · ends about ${hm(T.end)} ${ap(T.end)} · ${esc(d.len)}-min matches</span></li>
+      <li><b>Timing</b><span>${hm(T.rows[0].a)} start · ends about ${hm(T.end)} · ${esc(d.len)}-min matches</span></li>
       <li><b>First up</b><span>${first}</span></li></ul>
       <label class="chk" style="margin-top:12px"><input type="checkbox" id="wzShowNext" checked> Show “What Next?” when I finish</label>`; },
    read:()=>{}, check:()=>""}
@@ -1426,7 +1458,7 @@ function wzPaint(){
   $("wzStep").textContent = `Step ${WZ.step+1} of ${WZSTEPS.length}`; $("wzBar").style.width = ((WZ.step+1)/WZSTEPS.length*100)+"%";
   $("wzT").textContent = st.t; $("wzLead").textContent = st.lead; $("wzBody").innerHTML = st.body(d); $("wzErr").textContent = "";
   $("wzBack").hidden = WZ.step===0; $("wzNext").textContent = WZ.step===WZSTEPS.length-1 ? "Finish" : "Next";
-  if (WZ.step===1){ const endTxt = ()=>{ st.read(d); const keep={start:S.start,len:S.len,gap:S.gap,brk:S.brk}; Object.assign(S,{start:d.start||"09:00",len:d.len,gap:d.gap,brk:d.brk}); const T=times(); Object.assign(S,keep); $("wzEnd").textContent = `With these settings the event ends about ${hm(T.end)} ${ap(T.end)}.`; };
+  if (WZ.step===1){ const endTxt = ()=>{ st.read(d); const keep={start:S.start,len:S.len,gap:S.gap,brk:S.brk}; Object.assign(S,{start:d.start||"09:00",len:d.len,gap:d.gap,brk:d.brk}); const T=times(); Object.assign(S,keep); $("wzEnd").textContent = `With these settings the event ends about ${hm(T.end)}.`; };
     ["wzStart","wzLen","wzGap","wzBrk"].forEach(x=>$(x).addEventListener("input", endTxt)); endTxt(); }
   if (WZ.step===2) $("wzDraw").addEventListener("click", ()=>{ st.read(d); const a = d.names.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } d.names = a; wzPaint(); });
   if (WZ.step===0) $("wzOpenFile").addEventListener("click", ()=>$("openJson").click());
@@ -1524,7 +1556,7 @@ function paintCountdown(){
   const sec = Math.floor(ms/1000), dd = Math.floor(sec/86400), hh = Math.floor(sec%86400/3600), mm = Math.floor(sec%3600/60), ss = sec%60;
   const cell = (v,l)=>`<div class="cdc"><b>${String(v).padStart(2,"0")}</b><span>${l}</span></div>`;
   $("nxList").innerHTML = `<li class="cd"><div class="cdrow">${cell(dd,dd===1?"day":"days")}${cell(hh,"hours")}${cell(mm,"min")}${cell(ss,"sec")}</div>
-    <p>until ${esc(S.event||"the event")} starts on ${esc(start.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}))} at ${esc(hm(start.getHours()*60+start.getMinutes()))} ${ap(start.getHours()*60)}</p></li>`;
+    <p>until ${esc(S.event||"the event")} starts on ${esc(start.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}))} at ${esc(hm(start.getHours()*60+start.getMinutes()))}</p></li>`;
   return true;
 }
 function openNext(){
