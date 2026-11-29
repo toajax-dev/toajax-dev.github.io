@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-11-29-2200">
+<meta name="app-version" content="2026-11-29-2210">
 <title>Double elimination bracket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -1438,8 +1438,8 @@ function nextSteps(){
   const busy = new Set([...live, ...ids.filter(id=>S.t && S.t[id] && R[id].win==null)].map(id=>T.out[id].board));
   const overdue = onDay ? ready.filter(id=>T.out[id].a <= now && !(S.t && S.t[id])) : [];
   for (const id of overdue){
-    const bd = T.out[id].board, o = 3-bd, use = !busy.has(bd) ? bd : !busy.has(o) ? o : null;
-    const note = use===bd ? "" : use===o ? ` Board ${bd} is in use, so play it on Board ${o}.` : ` Both boards are in use, so start it as soon as one is free.`;
+    const bd = T.out[id].board, use = !busy.has(bd) ? bd : null;
+    const note = use ? "" : ` Board ${bd} is in use, so start it as soon as that board is free.`;
     out.push({c:"now", t:`Start ${mname(id)} now`, p:`${who(id)} on Board ${bd}. It was due at ${hm(T.out[id].a)} (${mins(now-T.out[id].a)} late).${note}`,
       a: use ? [["Start timer",`timer:${id}`],["Record board",`rec:${id}`]] : []});
     if (use) busy.add(use);
@@ -1463,7 +1463,7 @@ function nextSteps(){
   if (!onDay) out.unshift({c:"info", t:"It isn't the event day", p:`The event date is ${S.date ? new Date(S.date+"T00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}) : "not set"}. Times below follow the schedule, not today's clock.`, a:[]});
   if (onDay){
     const lateIds = ids.filter(id=>R[id].win==null && known(id) && T.out[id].b <= now);
-    if (lateIds.length){ const worst = Math.max(...lateIds.map(id=>now-T.out[id].b)); out.push({c:"info", t:`About ${mins(worst)} behind schedule`, p:"Start each match as soon as both teams and a board are free to catch up.", a:[]}); }
+    if (lateIds.length){ const worst = Math.max(...lateIds.map(id=>now-T.out[id].b)); out.push({c:"info", t:`About ${mins(worst)} behind schedule`, p:"Start each match as soon as both teams and its board are free to catch up.", a:[]}); }
   }
   if (hasScores()) out.push({c:"info", t:"Keep a backup", p:"Save the data after each round so nothing is lost if the browser is cleared.", a:[["Save data (JSON)","json"]]});
   const sub = live.length ? `${live.length} match${live.length>1?"es":""} under way` : overdue.length ? "Matches are waiting to start" : upcoming.length ? `Next match at ${hm(T.out[upcoming[0]].a)}` : "";
