@@ -88,12 +88,21 @@ button.pri{background:var(--f);border-color:var(--f);color:var(--bg)}
 .lanes .lh{position:sticky;top:0;z-index:1;background:var(--bg)}
 .lanes .lh b{display:block;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lanes .lh span{font-size:13px;color:var(--mute);white-space:nowrap}
+.lanes .lab[style*="/1"]:not(:first-child){writing-mode:vertical-rl;transform:rotate(180deg);justify-content:center;padding:12px 0;text-align:center;border-bottom:0;border-top:1px solid var(--line)}
 .lanes .alt{background:var(--panel)}
 .lanes .lh.alt{background:var(--panel)}
 .lanes .free{display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14px}
 .lanes .brk{grid-row:1/4;background:var(--ambg);color:var(--amber);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;gap:2px;padding:12px 8px}
 .lanes .brk span{font-weight:400;font-size:13px;white-space:nowrap}
 .finals .col:empty{display:none}
+.pace{display:inline-flex;align-items:center;gap:8px;margin-left:16px;vertical-align:middle;min-height:40px;padding:6px 14px;border-radius:20px;font-size:14px;font-weight:600;background:var(--panel);color:var(--mute)}
+.pace b{font-weight:800}
+.pace::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+.pace.on{background:var(--wbg);color:var(--w)}
+.pace.ahead{background:var(--fbg);color:var(--f)}
+.pace.behind{background:var(--lbg);color:var(--l)}
+.pace:empty{display:none}
+body.mob .pace{display:flex;margin:10px 0 0}
 .filt{display:inline-flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-left:16px;vertical-align:bottom}
 select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 10px;min-height:38px;min-width:180px}
 select:focus-visible{outline:2px solid var(--f);outline-offset:1px}
@@ -110,6 +119,13 @@ select:focus-visible{outline:2px solid var(--f);outline-offset:1px}
 .lanes .brk.now{box-shadow:inset 0 0 0 3px var(--f)}
 .lanes .now em.live{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:2px 10px;border-radius:12px;background:var(--f);color:var(--bg);font-style:normal;font-size:13px;font-weight:800;white-space:nowrap}
 .card.due{box-shadow:0 0 0 3px var(--f)}
+.card.live{box-shadow:0 0 0 3px var(--amber)}
+.card.live.due{box-shadow:0 0 0 3px var(--amber),0 0 0 6px var(--f)}
+.card.live .ch{background:var(--ambg);color:var(--amber);border-bottom-color:var(--amber)}
+.livetag{display:none;margin:0 0 6px;font-size:13px;font-weight:800;color:var(--amber)}
+.livetag.on{display:flex;align-items:center;gap:6px}
+.livetag.on::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.sched .m .lv{color:var(--amber);font-weight:800}
 .duetag{display:none;margin:0 0 6px;font-size:13px;font-weight:800;color:var(--f)}
 .duetag.on{display:block}
 .nowbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 12px}
@@ -275,6 +291,7 @@ body.mob .note{font-size:14px}
     <button id="vb" aria-pressed="true">Bracket</button>
     <button id="vt" aria-pressed="false">Time lanes</button>
   </div>
+  <span class="pace" id="pace" role="status"></span>
   <div class="filt">
     <label class="f">Highlight Team<select id="team"></select></label>
     <button id="clearTeam" hidden>Show all</button>
@@ -373,6 +390,17 @@ function solve(){
     R[id] = {seeds, win, status};
   }
 }
+function liveState(id){
+  const r = R[id]; if (!r || r.win!=null || r.seeds.some(x=>x==null)) return null;
+  const ds = (S.bd||{})[id]||[];
+  const any = [0,1,2].some(k=>ds[k] || filled(id,0,k) || filled(id,1,k));
+  if (!any) return null;
+  const pk = ds.findIndex(x=>x && x.e==="play");
+  if (pk>=0) return pk===2 ? "tie-break underway" : `board ${pk+1} underway`;
+  if (r.status==="tie") return "level, tie-break next";
+  const done = [0,1].filter(k=>ds[k] ? ds[k].e!=="play" : (filled(id,0,k)||filled(id,1,k))).length;
+  return `${done} of 2 boards played`;
+}
 const pname = seed => (S.names[seed-1]||"").trim() || "Team "+seed;
 const srcText = src => src[0]==="s" ? pname(src[1]) : (src[0]==="w"?"Winner of ":"Loser of ")+mname(src[1]);
 
@@ -383,7 +411,7 @@ function card(id){
   const rows = [0,1].map(r=>`<div class="row g6" id="r${id}-${r}"><span class="sd"></span><span class="nm"></span>${
     [0,1,2].map(k=>`<input readonly tabindex="-1" aria-label="${mname(id)} team ${r+1} ${["board 1","board 2","tie-break"][k]} score (use Record board to change)" data-id="${id}" data-r="${r}" data-k="${k}" value="${esc(sc(id,r,k))}">`).join("")
   }<output></output></div>`).join("");
-  return `<div id="k${id}"><p class="duetag" id="due${id}"></p><div class="card ${b}" id="c${id}"><div class="ch"><div><b>${mname(id)}</b><span class="when"></span></div><button class="tm" data-tm="${id}"></button></div>
+  return `<div id="k${id}"><p class="duetag" id="due${id}"></p><p class="livetag" id="live${id}"></p><div class="card ${b}" id="c${id}"><div class="ch"><div><b>${mname(id)}</b><span class="when"></span></div><button class="tm" data-tm="${id}"></button></div>
     <div class="g6 hdr"><span></span><span>Player</span><span>B1</span><span>B2</span><span>TB</span><span>Total</span></div>${rows}<button class="rec" data-rec="${id}">Record board</button></div>
     <p class="cap" id="cap${id}"></p></div>`;
 }
@@ -397,7 +425,7 @@ function build(){
   }
   const tmp = document.createElement("div"); tmp.innerHTML = Object.keys(M).map(card).join("");
   CARDS = {}; [...tmp.children].forEach(n=>CARDS[n.id.slice(1)] = n);
-  const T0 = times(), cols = ["120px"]; let alt = false;
+  const T0 = times(), cols = ["56px"]; let alt = false;
   const parts = [`<div class="lab" style="grid-area:1/1"></div><div class="lab" style="grid-area:2/1">Board 1</div><div class="lab" style="grid-area:3/1">Board 2</div>`];
   T0.rows.forEach((row,i)=>{
     const c = i+2;
@@ -440,6 +468,11 @@ function update(){
     cap.className = "cap" + (r.status==="tie"?" warn":"");
     cap.textContent = r.status==="tie" ? "Level on total: enter a tie-break" : ((S.end||{})[id] ? "Ended: time up · " : "") + (()=>{ const ds=(S.bd||{})[id]||[], k=ds.findIndex(x=>x&&x.e==="play"); if (k<0||r.seeds.some(x=>x==null)) return ""; const q=ds[k].q; return `Board ${k+1} in progress · queen: ${q===0||q===1?pname(r.seeds[q]):"not covered"} · `; })() + M[id][2].map(srcText).join("  v  ");
   }
+  for (let id=1; id<=14; id++){
+    const st = liveState(id), on = !!st;
+    $("c"+id).classList.toggle("live", on);
+    const tag = $("live"+id); tag.classList.toggle("on", on); tag.textContent = on ? `In progress · ${st}` : "";
+  }
   const ch = R[14].win!=null ? pname(R[14].seeds[R[14].win]) : null;
   $("champ").textContent = ch || "Decided by the grand final"; $("champ").classList.toggle("tbd", !ch);
   // team filter
@@ -466,12 +499,14 @@ function update(){
     : `<li><span class="t">${hm(row.a)}–${hm(row.b)}</span><div class="m">${row.ids.map((id,j)=>{
         const r=R[id], who=[0,1].map(i=>r.seeds[i]!=null?pname(r.seeds[i]):"TBD").map(esc).join(" v ");
         const res = r.win!=null ? ` · ${esc(pname(r.seeds[r.win]))} won ${total(id,r.win)}–${total(id,1-r.win)}` : "";
-        return `<p><b>Board ${j+1}</b><a href="#c${id}" class="${M[id][0]==="w"?"kw":M[id][0]==="l"?"kl":"kf"}">${mname(id)}</a> · ${who}${res}</p>`;
+        const lv = liveState(id) ? ` · <span class="lv">In progress</span>` : "";
+        return `<p><b>Board ${j+1}</b><a href="#c${id}" class="${M[id][0]==="w"?"kw":M[id][0]==="l"?"kl":"kf"}">${mname(id)}</a> · ${who}${res}${lv}</p>`;
       }).filter((_,j)=> tf==null || inv(row.ids[j])).join("")}</div></li>`).join("");
   $("msg").textContent = `${played} of 14 matches decided`;
   T.rows.forEach((row,i)=>{ const el = document.querySelector(`[data-lane="${i}"]`); if (!el) return;
     if (row.brk) el.querySelector("span").textContent = `${hm(row.a)}–${hm(row.b)}`;
     else { el.querySelector("b").textContent = hm(row.a); el.querySelector("span").textContent = `to ${hm(row.b)}  ·  slot ${T.rows.slice(0,i+1).filter(r=>!r.brk).length}`; } });
+  if (typeof pace === "function") try { pace(); } catch(e) {}
   draw();
 }
 
@@ -576,7 +611,7 @@ function toNow(smooth){
   if (S.view!=="t" || liveIdx<0) return;
   const sc = $("laneScroll"), el = document.querySelector(`#lanes [data-lane="${liveIdx}"]`); if (!el) return;
   if (S.mob){ if (smooth) el.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); return; }
-  const x = sc.scrollLeft + el.getBoundingClientRect().left - sc.getBoundingClientRect().left - 120;
+  const x = sc.scrollLeft + el.getBoundingClientRect().left - sc.getBoundingClientRect().left - 56;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   sc.scrollTo({left: Math.max(0,x), behavior: smooth && !calm ? "smooth" : "auto"});
 }
@@ -977,6 +1012,32 @@ $("bdForm").addEventListener("submit", e=>{
   save(); update(); paintTimers(); bdClose();
 });
 document.addEventListener("keydown", e=>{ if (e.key==="Escape" && !$("bd").hidden) bdClose(); });
+
+// ---- pace: on, ahead of or behind schedule (event date only)
+function pace(){
+  const el = $("pace"), T = times(), d = new Date();
+  const today = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const now = d.getHours()*60 + d.getMinutes() + d.getSeconds()/60;
+  const ids = Object.keys(M).map(Number), decided = id => R[id] && R[id].win!=null;
+  const started = id => !!liveState(id) || decided(id);
+  let cls = "", html = "";
+  if (ids.every(decided)) { cls = "on"; html = "<b>Tournament complete</b>"; }
+  else if (S.date && S.date!==today) { html = "Schedule status shows on the event date"; }
+  else {
+    const overdue = ids.filter(id => !decided(id) && T.out[id].b <= now).sort((a,b)=>T.out[a].b-T.out[b].b);
+    const early = ids.filter(id => started(id) && T.out[id].a > now);
+    if (overdue.length){
+      const id = overdue[0], late = Math.round(now - T.out[id].b);
+      cls = "behind"; html = `<b>Behind schedule</b> · ${mname(id)} was due to finish at ${hm(T.out[id].b)} (${late<1?"under a minute":late+" min"} ago)`;
+    } else if (early.length){
+      const lead = Math.round(Math.max(...early.map(id=>T.out[id].a - now)));
+      cls = "ahead"; html = `<b>Ahead of schedule</b> · ${early.length} match${early.length>1?"es":""} started early (up to ${lead<1?"a minute":lead+" min"})`;
+    } else if (now < T.rows[0].a){ html = `Starts at ${hm(T.rows[0].a)} ${ap(T.rows[0].a)}`; }
+    else { cls = "on"; html = "<b>On schedule</b>"; }
+  }
+  el.className = "pace" + (cls ? " "+cls : ""); el.innerHTML = html;
+}
+const paceTick = setInterval(pace, 15000);
 }
 </script>
 </body>
