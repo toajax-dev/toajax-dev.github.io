@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-11-29-2050">
+<meta name="app-version" content="2026-11-29-2110">
 <title>Double elimination bracket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -238,6 +238,32 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .bdres{background:var(--fbg);color:var(--f);border-radius:10px;padding:12px 14px;margin:4px 0 14px}
 .bdres b{font-size:22px;display:block;line-height:1.2}
 .bdres small{display:block;font-size:13px;margin-top:2px}
+.linkbtn{border:0;background:none;padding:0;min-height:0;color:var(--f);font-weight:800;text-decoration:underline;cursor:pointer;font-size:14px}
+.wzbox{max-width:520px;max-height:calc(100vh - 32px);overflow:auto}
+.wzstep{margin:0 0 6px!important;font-size:13px;font-weight:800;color:var(--f)!important}
+.wzbar{height:6px;border-radius:3px;background:var(--line);margin:0 0 14px;overflow:hidden}.wzbar span{display:block;height:100%;background:var(--f);transition:width .25s}
+.wzlead{margin:0 0 14px!important}
+.wzgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.wzgrid label{display:grid;gap:3px;font-size:13px;color:var(--mute);font-weight:600}
+.wzgrid .full{grid-column:1/-1}
+.wzgrid input{width:100%}
+.wzteams{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.wzteams label{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--mute)}
+.wzteams input{flex:1;width:100%}
+.wzsum{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.wzsum li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.wzsum b{color:var(--mute);font-weight:600}
+.wzerr{color:var(--l)!important;font-weight:700;min-height:1.2em;margin:10px 0 0!important}
+.wzerr:empty{min-height:0;margin:0!important}
+.nxbox{max-width:560px;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
+.nxhead{display:flex;gap:12px;align-items:flex-start;margin-bottom:8px}.nxhead>div{flex:1}
+.nxhead h2{margin:0!important}.nxhead p{margin:2px 0 0!important;font-size:14px}
+.nxhead button{width:40px;min-height:40px;padding:0}
+.nxlist{list-style:none;margin:0;padding:0;overflow:auto;display:grid;gap:10px}
+.nxlist li{border:1px solid var(--line);border-left:4px solid var(--c,var(--line));border-radius:10px;padding:10px 12px;display:grid;gap:6px}
+.nxlist li.now{--c:var(--l)}.nxlist li.live{--c:var(--amber)}.nxlist li.next{--c:var(--f)}.nxlist li.info{--c:var(--mute)}.nxlist li.done{--c:var(--w)}
+.nxlist b{font-size:15px}.nxlist p{margin:0;font-size:14px;color:var(--mute)}
+.nxacts{display:flex;flex-wrap:wrap;gap:8px}.nxacts button{min-height:36px;padding:0 12px;font-size:14px}
 .popbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .popbox h2{margin:0 0 6px;font-size:20px}.popbox p{margin:0 0 16px;color:var(--mute);overflow-wrap:anywhere}
 
@@ -315,6 +341,7 @@ body.mob .note{font-size:14px}
     <button id="openJson" class="mobbtn" aria-label="Open a saved JSON file" title="Open saved file"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M1.8 13V3.2h4l1.5 1.6h5.4V7"/><path d="M1.8 13l2.2-6h10.2l-2.2 6z"/></svg></button>
     <input type="file" id="fileIn" accept=".json,application/json" hidden>
     <button id="prt" class="mobbtn" aria-label="Download PDF" title="Download PDF"><svg class="pdfi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8.5L19 7v14.5H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14.5 2.5V7H19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><rect x="2.5" y="11" width="15" height="8" rx="1.5" fill="currentColor"/><text x="10" y="17.3" text-anchor="middle" font-size="6.4" font-weight="800" font-family="Figtree,Arial,sans-serif" fill="var(--bg)">PDF</text></svg></button>
+    <button id="nextBtn" class="mobbtn" aria-label="What do I do next?" title="What do I do next?"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.8 11.5h4.4M6.5 14h3"/><path d="M8 1.8a4.4 4.4 0 0 0-2.6 7.9c.4.3.5.7.5 1.1v.7h4.2v-.7c0-.4.1-.8.5-1.1A4.4 4.4 0 0 0 8 1.8z"/></svg></button>
     <button id="thm" class="mobbtn" aria-label="Theme: automatic" title="Theme: automatic"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="i-auto"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></g><g class="i-dark"><path d="M13 9.8A5.5 5.5 0 1 1 6.2 3 4.3 4.3 0 0 0 13 9.8z"/></g><g class="i-light"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></g></svg></button>
     <button id="mob" class="mobbtn" aria-pressed="false" aria-label="Mobile layout" title="Mobile layout"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 12h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
     </div>
@@ -348,11 +375,23 @@ body.mob .note{font-size:14px}
   <div class="bdres" id="bdRes" aria-live="polite"></div>
   <div class="popbtns"><button type="button" id="bdClear">Clear board</button><button type="button" id="bdCancel">Cancel</button><button type="button" class="pri" id="bdSave">Save board</button></div>
 </form></div>
+<div id="wz" class="pop" hidden><div class="popbox wzbox" role="dialog" aria-modal="true" aria-labelledby="wzT">
+  <p class="wzstep" id="wzStep"></p><div class="wzbar"><span id="wzBar"></span></div>
+  <h2 id="wzT"></h2><p class="wzlead" id="wzLead"></p>
+  <div id="wzBody"></div>
+  <p class="wzerr" id="wzErr" role="alert"></p>
+  <div class="popbtns"><button id="wzSkip">Skip for now</button><button id="wzBack">Back</button><button class="pri" id="wzNext">Next</button></div>
+</div></div>
+<div id="nx" class="pop" hidden><div class="popbox nxbox" role="dialog" aria-modal="true" aria-labelledby="nxT">
+  <div class="nxhead"><div><h2 id="nxT">What do I do next?</h2><p id="nxSub"></p></div><button id="nxClose" aria-label="Close">✕</button></div>
+  <ol class="nxlist" id="nxList"></ol>
+</div></div>
 <div id="pop" class="pop" hidden><div class="popbox" role="alertdialog" aria-modal="true" aria-labelledby="popT" aria-describedby="popB"><h2 id="popT"></h2><p id="popB"></p><div class="popbtns" id="popBtns"></div></div></div>
 
 <section class="band" style="padding-top:0">
   <details class="fold" id="foldEvent">
     <summary><span class="st">Event details</span><span class="ss" id="sumEvent"></span></summary>
+    <p class="note" style="margin:0 16px 10px"><button class="linkbtn" id="wzOpen">Run the setup wizard</button></p>
     <div class="set">
       <label class="f">Event<input class="wide" id="event"></label>
       <label class="f">Date<input id="date" type="date" style="width:160px"></label>
@@ -442,7 +481,8 @@ const $ = id => document.getElementById(id);
 
 const blank = () => ({event:"Bracket League", date:"2026-11-29", start:"09:00", len:20, gap:5, brk:10, names:[...SAMPLE], s:{}, end:{}, bd:{}});
 let S = blank();
-try { const v = JSON.parse(localStorage.getItem("de8-bracket")||"null"); if (v && v.names) S = Object.assign(blank(), v); } catch(e) {}
+let FRESH = true;
+try { const v = JSON.parse(localStorage.getItem("de8-bracket")||"null"); if (v && v.names){ S = Object.assign(blank(), v); FRESH = false; } } catch(e) {}
 const save = () => { try { localStorage.setItem("de8-bracket", JSON.stringify(S)); } catch(e) {} };
 const sc = (id,r,k) => ((S.s[id]||[[],[]])[r]||[])[k] ?? "";
 
@@ -923,7 +963,7 @@ const KIND = {
 };
 const baseName = () => ((S.event.trim()||"bracket") + (S.date?"-"+S.date:"")).replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-");
 const pickOpts = k => ({types:[{description:KIND[k].desc, accept:{[KIND[k].mime]:[KIND[k].ext]}}], startIn: FH[k] || "downloads"});
-const KEYS = ["event","date","start","len","gap","brk","names","s","end","bd"];  // theme and layout stay per browser
+const KEYS = ["event","date","start","len","gap","brk","names","s","end","bd","setupDone"];  // theme and layout stay per browser
 function jsonData(){
   const data = {}; KEYS.forEach(k=>data[k]=S[k]);
   return JSON.stringify({app:"double-elimination-8", version:1, savedAt:new Date().toISOString(), data}, null, 2);
@@ -1280,6 +1320,160 @@ swipeAll();
   setInterval(checkUpdate, 5*60*1000);
   document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible") checkUpdate(); });
 }
+
+// ---- setup wizard (opens by itself only while setup is incomplete)
+function hasScores(){ return Object.values(S.s||{}).some(m=>(m||[]).some(r=>(r||[]).some(v=>String(v??"").trim()!==""))); }
+function setupProblems(st){
+  const p = [];
+  if (!String(st.event||"").trim()) p.push("event name");
+  if (!st.date) p.push("date");
+  if (!st.start) p.push("start time");
+  const n = st.names.map(x=>String(x||"").trim());
+  if (n.some(x=>!x)) p.push("all 8 team names");
+  else if (new Set(n.map(x=>x.toLowerCase())).size !== n.length) p.push("unique team names");
+  return p;
+}
+function setupComplete(){ return S.setupDone || hasScores() || (!FRESH && !setupProblems(S).length); }
+const WZ = {step:0, d:null};
+const WZSTEPS = [
+  {t:"Name your event", lead:"This appears at the top of the app and on the PDF.", body:d=>`<div class="wzgrid">
+    <label class="full">Event name<input id="wzEvent" value="${esc(d.event)}" placeholder="e.g. Club carrom cup"></label>
+    <label class="full">Date<input id="wzDate" type="date" value="${esc(d.date)}"></label></div>`,
+   read:d=>{ d.event = $("wzEvent").value; d.date = $("wzDate").value; },
+   check:d=> !d.event.trim() ? "Enter an event name." : !d.date ? "Choose the event date." : ""},
+  {t:"Set the timing", lead:"Two boards play at once. Breaks come after Matches 10 & 11 and after Match 13.", body:d=>`<div class="wzgrid">
+    <label>Start time<input id="wzStart" type="time" value="${esc(d.start)}"></label>
+    <label>Match length (min)<input id="wzLen" type="number" min="1" inputmode="numeric" value="${esc(d.len)}"></label>
+    <label>Changeover (min)<input id="wzGap" type="number" min="0" inputmode="numeric" value="${esc(d.gap)}"></label>
+    <label>Break length (min)<input id="wzBrk" type="number" min="0" inputmode="numeric" value="${esc(d.brk)}"></label>
+    <label class="full chk" style="display:flex"><input type="checkbox" id="wzSound" ${d.sound!==false?"checked":""}> Play a sound when a match timer runs out</label>
+    <p class="note full" id="wzEnd" style="margin:0"></p></div>`,
+   read:d=>{ d.start = $("wzStart").value; d.len = $("wzLen").value; d.gap = $("wzGap").value; d.brk = $("wzBrk").value; d.sound = $("wzSound").checked; },
+   check:d=> !d.start ? "Choose a start time." : !(+d.len>0) ? "Match length must be at least 1 minute." : (+d.gap<0||+d.brk<0) ? "Changeover and break can't be negative." : ""},
+  {t:"Enter the 8 teams", lead:"Slots 1–8 set the first-round pairs: 1 v 8, 4 v 5, 2 v 7 and 3 v 6. If teams are unseeded, use the random draw.", body:d=>`
+    <div class="wzteams">${d.names.map((n,i)=>`<label>${i+1}<input data-wzn="${i}" value="${esc(n)}" aria-label="Team ${i+1}"></label>`).join("")}</div>
+    <p style="margin:10px 0 0"><button type="button" id="wzDraw">Random draw</button></p>`,
+   read:d=>{ document.querySelectorAll("[data-wzn]").forEach(i=>d.names[+i.dataset.wzn] = i.value); },
+   check:d=>{ const n = d.names.map(x=>x.trim()); if (n.some(x=>!x)) return "Give every team a name."; if (new Set(n.map(x=>x.toLowerCase())).size!==8) return "Each team needs a different name."; return ""; }},
+  {t:"All set", lead:"Check the details, then finish. You can change any of this later in Event details and Teams.", body:d=>{
+    const keep = {...S}; Object.assign(S, {start:d.start, len:d.len, gap:d.gap, brk:d.brk}); const T = times(); Object.assign(S, {start:keep.start, len:keep.len, gap:keep.gap, brk:keep.brk});
+    const dt = d.date ? new Date(d.date+"T00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"}) : "";
+    const first = [[1,8],[4,5]].map(([a,b])=>`${esc(d.names[a-1])} v ${esc(d.names[b-1])}`).join(" · ");
+    return `<ul class="wzsum"><li><b>Event</b><span>${esc(d.event)}</span></li><li><b>Date</b><span>${esc(dt)}</span></li>
+      <li><b>Timing</b><span>${hm(T.rows[0].a)} ${ap(T.rows[0].a)} start · ends about ${hm(T.end)} ${ap(T.end)} · ${esc(d.len)}-min matches</span></li>
+      <li><b>First up</b><span>${first}</span></li></ul>
+      <label class="chk" style="margin-top:12px"><input type="checkbox" id="wzShowNext" checked> Show “What do I do next?” when I finish</label>`; },
+   read:()=>{}, check:()=>""}
+];
+function wzPaint(){
+  const st = WZSTEPS[WZ.step], d = WZ.d;
+  $("wzStep").textContent = `Step ${WZ.step+1} of ${WZSTEPS.length}`; $("wzBar").style.width = ((WZ.step+1)/WZSTEPS.length*100)+"%";
+  $("wzT").textContent = st.t; $("wzLead").textContent = st.lead; $("wzBody").innerHTML = st.body(d); $("wzErr").textContent = "";
+  $("wzBack").hidden = WZ.step===0; $("wzNext").textContent = WZ.step===WZSTEPS.length-1 ? "Finish" : "Next";
+  if (WZ.step===1){ const endTxt = ()=>{ st.read(d); const keep={start:S.start,len:S.len,gap:S.gap,brk:S.brk}; Object.assign(S,{start:d.start||"09:00",len:d.len,gap:d.gap,brk:d.brk}); const T=times(); Object.assign(S,keep); $("wzEnd").textContent = `With these settings the event ends about ${hm(T.end)} ${ap(T.end)}.`; };
+    ["wzStart","wzLen","wzGap","wzBrk"].forEach(x=>$(x).addEventListener("input", endTxt)); endTxt(); }
+  if (WZ.step===2) $("wzDraw").addEventListener("click", ()=>{ st.read(d); const a = d.names.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } d.names = a; wzPaint(); });
+  const f = $("wzBody").querySelector("input"); if (f) f.focus();
+}
+function openWizard(){
+  WZ.step = 0; WZ.d = {event:S.event, date:S.date, start:S.start, len:S.len, gap:S.gap, brk:S.brk, sound:S.sound, names:S.names.slice()};
+  wzPaint(); $("wz").hidden = false;
+}
+function wzFinish(){
+  const d = WZ.d, showNext = $("wzShowNext") && $("wzShowNext").checked;
+  Object.assign(S, {event:d.event.trim(), date:d.date, start:d.start, len:d.len, gap:d.gap, brk:d.brk, sound:d.sound, names:d.names.map(x=>x.trim()), setupDone:true});
+  FRESH = false; save();
+  for (const k of ["event","date","start","len","gap","brk"]) $(k).value = S[k];
+  $("sound").checked = S.sound !== false;
+  document.querySelectorAll("input[data-seed]").forEach(i=>i.value = S.names[+i.dataset.seed]);
+  $("wz").hidden = true; update(); paintTimers(); live(true);
+  if (showNext) openNext();
+}
+$("wzNext").addEventListener("click", ()=>{ const st = WZSTEPS[WZ.step]; st.read(WZ.d); const err = st.check(WZ.d); if (err){ $("wzErr").textContent = err; return; }
+  if (WZ.step===WZSTEPS.length-1) wzFinish(); else { WZ.step++; wzPaint(); } });
+$("wzBack").addEventListener("click", ()=>{ WZSTEPS[WZ.step].read(WZ.d); WZ.step = Math.max(0, WZ.step-1); wzPaint(); });
+$("wzSkip").addEventListener("click", ()=>{ $("wz").hidden = true; });
+$("wzOpen").addEventListener("click", openWizard);
+document.addEventListener("keydown", e=>{ if ($("wz").hidden) return; if (e.key==="Escape") $("wz").hidden = true; else if (e.key==="Enter" && e.target.matches("#wz input:not([type=checkbox])")){ e.preventDefault(); $("wzNext").click(); } });
+
+// ---- what do I do next?
+function startTimer(id){ unlockAudio(); if (!S.t[id]) S.t[id] = {end: Date.now() + (+S.len||0)*60000}; save(); paintTimers(); }
+function nextSteps(){
+  const T = times(), ids = Object.keys(M).map(Number), out = [];
+  const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const now = d.getHours()*60 + d.getMinutes() + d.getSeconds()/60, onDay = !S.date || S.date===today;
+  const who = id => R[id].seeds.map(x=>pname(x)).join(" v ");
+  const at = id => `${hm(T.out[id].a)} on Board ${T.out[id].board}`;
+  const mins = m => m < 1 ? "under a minute" : Math.round(m) + " min";
+  if (!setupComplete()) out.push({c:"now", t:"Finish setting up the event", p:"Add the event name, date, timing and team names.", a:[["Open setup wizard","wizard"]]});
+  if (ids.every(id=>R[id].win!=null)){
+    out.push({c:"done", t:`${pname(R[14].seeds[R[14].win])} are the champions`, p:"Every match is complete. Save the results and share the bracket.", a:[["Download PDF","pdf"],["Save data (JSON)","json"]]});
+    return {sub:"Tournament complete", items:out};
+  }
+  const known = id => R[id].seeds.every(x=>x!=null);
+  const live = ids.filter(id=>known(id) && liveState(id)).sort((a,b)=>T.out[a].a-T.out[b].a);
+  const ready = ids.filter(id=>known(id) && R[id].win==null && !liveState(id)).sort((a,b)=>T.out[a].a-T.out[b].a || T.out[a].board-T.out[b].board);
+  // matches being played
+  for (const id of live){
+    const r = R[id], t = S.t[id];
+    if (r.status==="tie") out.push({c:"now", t:`Play the tie-break in ${mname(id)}`, p:`${who(id)} are level. Put the queen in the centre and play sudden death, then record who won.`, a:[["Record tie-break",`rec:${id}:2`]]});
+    else if (timeUp(id) && !(S.end||{})[id]) out.push({c:"now", t:`Time is up in ${mname(id)}`, p:`${who(id)}: record the board as “Time up” and tick “end the match”.`, a:[["Record board",`rec:${id}`]]});
+    else if (!t) out.push({c:"live", t:`${mname(id)} is under way`, p:`${who(id)} (${liveState(id)}). Start the timer if play has begun, and record each board as it ends.`, a:[["Start timer",`timer:${id}`],["Record board",`rec:${id}`]]});
+    else out.push({c:"live", t:`${mname(id)} is under way`, p:`${who(id)} · ${mins((t.end-Date.now())/60000)} left on the timer. Record each board as it ends.`, a:[["Record board",`rec:${id}`]]});
+  }
+  // matches that should already have started
+  const busy = new Set(live.map(id=>T.out[id].board));
+  const overdue = onDay ? ready.filter(id=>T.out[id].a <= now) : [];
+  for (const id of overdue){
+    out.push({c:"now", t:`Start ${mname(id)} now`, p:`${who(id)} on Board ${T.out[id].board}. It was due at ${hm(T.out[id].a)} (${mins(now-T.out[id].a)} late).${(()=>{ const bd = T.out[id].board, o = 3-bd; if (!busy.has(bd)) return ""; return busy.has(o) ? " Both boards are in use, so start it as soon as one is free." : ` Board ${bd} is still busy, so use Board ${o} instead.`; })()}`, a:[["Start timer",`timer:${id}`],["Record board",`rec:${id}`]]});
+    const bd = T.out[id].board; busy.add(busy.has(bd) ? 3-bd : bd);
+  }
+  // in a break?
+  const brk = onDay && T.rows.find(r=>r.brk && now>=r.a && now<r.b);
+  if (brk) out.push({c:"info", t:`Break until ${hm(brk.b)}`, p:`${mins(brk.b-now)} to go. Use it to set up the next boards.`, a:[]});
+  // what's next
+  const upcoming = ready.filter(id=>!overdue.includes(id));
+  if (upcoming.length){
+    const firstA = T.out[upcoming[0]].a, group = upcoming.filter(id=>T.out[id].a===firstA);
+    const before = onDay && now < T.rows[0].a;
+    for (const id of group){
+      const free = !busy.has(T.out[id].board) && onDay && !brk;
+      out.push({c:"next", t: before ? `First up: ${mname(id)} at ${at(id)}` : `Next: ${mname(id)} at ${at(id)}`,
+        p: `${who(id)}.` + (before ? ` The event starts in ${mins(T.rows[0].a-now)}; get both teams to the board.` : free ? ` Board ${T.out[id].board} is free, so you could start early.` : ""),
+        a: free || before ? [["Start timer",`timer:${id}`],["Record board",`rec:${id}`]] : [["Record board",`rec:${id}`]]});
+    }
+  }
+  if (!live.length && !ready.length) out.push({c:"info", t:"Waiting for results", p:"No match has both teams yet. Record the results of earlier matches to fill the next ones.", a:[]});
+  if (!onDay) out.unshift({c:"info", t:"It isn't the event day", p:`The event date is ${S.date ? new Date(S.date+"T00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}) : "not set"}. Times below follow the schedule, not today's clock.`, a:[]});
+  if (onDay){
+    const lateIds = ids.filter(id=>R[id].win==null && known(id) && T.out[id].b <= now);
+    if (lateIds.length){ const worst = Math.max(...lateIds.map(id=>now-T.out[id].b)); out.push({c:"info", t:`About ${mins(worst)} behind schedule`, p:"Start each match as soon as both teams and a board are free to catch up.", a:[]}); }
+  }
+  if (hasScores()) out.push({c:"info", t:"Keep a backup", p:"Save the data after each round so nothing is lost if the browser is cleared.", a:[["Save data (JSON)","json"]]});
+  const sub = live.length ? `${live.length} match${live.length>1?"es":""} under way` : overdue.length ? "Matches are waiting to start" : upcoming.length ? `Next match at ${hm(T.out[upcoming[0]].a)}` : "";
+  return {sub, items:out};
+}
+function openNext(){
+  const n = nextSteps();
+  $("nxSub").textContent = n.sub;
+  $("nxList").innerHTML = n.items.map(it=>`<li class="${it.c}"><b>${esc(it.t)}</b><p>${esc(it.p)}</p>${it.a.length?`<div class="nxacts">${it.a.map(([l,act],i)=>`<button class="${i===0?"pri":""}" data-nx="${esc(act)}">${esc(l)}</button>`).join("")}</div>`:""}</li>`).join("");
+  $("nx").hidden = false; $("nxClose").focus();
+}
+$("nextBtn").addEventListener("click", openNext);
+$("nxClose").addEventListener("click", ()=>{ $("nx").hidden = true; });
+$("nx").addEventListener("click", e=>{
+  if (e.target===$("nx")){ $("nx").hidden = true; return; }
+  const b = e.target.closest("[data-nx]"); if (!b) return;
+  const [kind, id, k] = b.dataset.nx.split(":");
+  if (kind==="timer"){ startTimer(+id); openNext(); return; }
+  $("nx").hidden = true;
+  if (kind==="rec") openBoard(+id, k!==undefined ? +k : undefined);
+  else if (kind==="wizard") openWizard();
+  else if (kind==="pdf") $("prt").click();
+  else if (kind==="json") $("saveJson").click();
+});
+document.addEventListener("keydown", e=>{ if (e.key==="Escape" && !$("nx").hidden) $("nx").hidden = true; });
+if (!setupComplete()) setTimeout(openWizard, 300);
 }
 </script>
 </body>
