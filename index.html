@@ -82,13 +82,14 @@ button.pri{background:var(--f);border-color:var(--f);color:var(--bg)}
 .champ div{font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1.1;color:var(--f);margin-top:4px}
 .champ div.tbd{font-size:18px;font-weight:400;color:var(--mute)}
 .sched{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.sched li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 20px;padding:12px 0;border-bottom:1px solid var(--line)}
-.sched .t{font-size:22px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sched{font-size:14px}
+.sched li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:2px 16px;padding:8px 0;border-bottom:1px solid var(--line)}
+.sched .t{font-size:16px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sched .m{display:grid;gap:4px}
-.sched .m p{margin:0}.sched .m b{display:inline-block;min-width:72px;color:var(--mute);font-weight:600}
+.sched .m p{margin:0}.sched .m b{display:inline-block;min-width:62px;color:var(--mute);font-weight:600}
 .sched .m a{color:inherit;font-weight:600;text-decoration:none}.sched .m a:hover{text-decoration:underline}
 .sched li.brk{background:var(--ambg);color:var(--amber);padding-inline:12px;border-radius:6px}
-.sched li.brk .t{font-size:18px}
+.sched li.brk .t{font-size:15px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;background:var(--panel)}
 .seg button{border:0;background:transparent;min-height:40px}
 .seg button[aria-pressed=true]{background:var(--f);color:var(--bg);box-shadow:0 1px 3px rgb(0 0 0/.18);font-weight:800}
@@ -112,7 +113,7 @@ button.pri{background:var(--f);border-color:var(--f);color:var(--bg)}
 .pace.ahead{background:var(--fbg);color:var(--f)}
 .pace.behind{background:var(--lbg);color:var(--l)}
 .pace:empty{display:none}
-body.mob .pace{display:flex;margin:10px 0 0}
+body.mob .pace{display:inline-flex}
 .filt{display:inline-flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-left:16px;vertical-align:bottom}
 select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 10px;min-height:38px;min-width:180px}
 select:focus-visible{outline:2px solid var(--f);outline-offset:1px}
@@ -194,11 +195,29 @@ body.mob .focusbtn{margin:10px 0 0;width:100%;justify-content:center}
 .tpPage{background:var(--bg);pointer-events:none;transform-origin:0 0}
 .tpPage .scroll{overflow:visible!important}
 .tpPage .band{margin-left:0!important;margin-right:0!important}
+.tpPage header.hdr{position:static}
 .tpView{position:absolute;border:2px solid var(--f);background:color-mix(in srgb,var(--f) 12%,transparent);border-radius:3px;pointer-events:none}
+header.hdr{position:sticky;top:0;z-index:40;background:var(--bg);max-width:none;padding-top:14px;padding-bottom:12px;border-bottom:1px solid transparent;transition:border-color .2s,box-shadow .2s}
+header.hdr.stuck{border-bottom-color:var(--line);box-shadow:0 4px 14px rgb(0 0 0/.08)}
+header.hdr>.titlerow{max-width:1240px;margin:0 auto}
+header.hdr h1{font-size:clamp(24px,3.2vw,34px)}
+header.hdr .meta{margin:4px 0 0}
+header.hdr .pace{margin:8px 0 0;min-height:32px;padding:4px 12px;font-size:13px}
+@media(max-width:700px){header.hdr .pace .pd{display:none}header.hdr .meta{font-size:13px}}
+body.mob header.hdr .pace .pd{display:none}
+body.mob header.hdr h1{font-size:24px}
+body.mob header.hdr .meta{font-size:13px}
+html{scroll-padding-top:var(--hh,120px)}
+.lanes .lh{position:static!important}
+body.mob .lanes .lh{position:sticky!important}
+body.mob .lanes .lh{top:calc(var(--hh,0px) + 4px)!important}
 .titlerow{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .icons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;flex:none}
-body.mob .icons{max-width:104px}
-@media(max-width:600px){.icons{max-width:104px}}
+body.mob .icons{max-width:140px;gap:6px}
+body.mob .icons .mobbtn{width:40px;height:40px;min-height:40px;border-radius:10px}
+body.mob .icons .mobbtn svg{width:19px;height:19px}
+body.mob .icons .mobbtn svg.pdfi{width:24px;height:24px}
+@media(max-width:600px){.icons{max-width:140px;gap:6px}.icons .mobbtn{width:40px;height:40px;min-height:40px;border-radius:10px}}
 .pop{position:fixed;inset:0;z-index:80;background:rgb(0 0 0/.35);display:flex;align-items:center;justify-content:center;padding:16px}
 .popbox{background:var(--bg);color:var(--ink);border-radius:14px;padding:22px 24px;max-width:440px;width:100%;box-shadow:0 10px 40px rgb(0 0 0/.3)}
 .rec{display:flex;align-items:center;justify-content:center;width:fit-content;max-width:calc(100% - 20px);min-height:34px;margin:8px auto 10px;padding:0 16px;border:1.5px solid var(--c);border-radius:20px;background:var(--bg);color:var(--c);font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -246,7 +265,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .fold .st{font-size:18px;font-weight:800}
 .fold .ss{color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .fold[open] .ss{display:none}
-.fold>.set,.fold>.players,.fold>.note{margin:0 16px 14px}
+.fold>.set,.fold>.players,.fold>.note,.fold>.sched{margin:0 16px 14px}
 .fold>.players{margin-top:2px}
 body.mob .fold>.set{width:auto}
 .mobbtn[aria-pressed=true]{background:var(--f);border-color:var(--f);color:var(--bg)}
@@ -281,7 +300,7 @@ body.mob .lanes .brk{flex-direction:row;flex-wrap:wrap;gap:4px 10px;padding:10px
 body.mob .lanes .now{background:transparent!important;box-shadow:none}
 body.mob .lanes .lh.now,body.mob .lanes .brk.now{box-shadow:inset 0 0 0 2px var(--f)!important;background:color-mix(in srgb,var(--f) 12%,var(--bg))!important}
 body.mob .sched li{grid-template-columns:1fr}
-body.mob .sched .t{font-size:20px}
+body.mob .sched .t{font-size:16px}
 body.mob .note{font-size:14px}
 .kw{color:var(--w)}.kl{color:var(--l)}.kf{color:var(--f)}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -295,11 +314,12 @@ body.mob .note{font-size:14px}
   <strong>This preview can't run the bracket app.</strong><br>
   Email and file previews (for example on iPhone) don't run apps, so the score boxes and schedule are missing. Open the bracket from a web link in Safari or Chrome instead, or open this file in a desktop browser.
 </div>
-<header class="band">
+<header class="band hdr" id="hdr">
   <div class="titlerow">
     <div>
       <h1 id="title">Double elimination bracket</h1>
       <p class="meta" id="meta"></p>
+      <span class="pace" id="pace" role="status"></span>
     </div>
     <div class="icons">
     <button id="saveJson" class="mobbtn" aria-label="Save data as JSON" title="Save data (JSON)"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.5 2.5h9l2 2v9h-11z"/><path d="M5 2.5v3.5h5V2.5"/><rect x="4.5" y="9" width="7" height="4.5"/></svg></button>
@@ -373,7 +393,6 @@ body.mob .note{font-size:14px}
     <button id="vt" aria-pressed="false">Time lanes</button>
   </div>
   <button id="focusBtn" class="focusbtn"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 5.5V3a1 1 0 0 1 1-1h2.5M10.5 2H13a1 1 0 0 1 1 1v2.5M14 10.5V13a1 1 0 0 1-1 1h-2.5M5.5 14H3a1 1 0 0 1-1-1v-2.5"/><circle cx="8" cy="8" r="2.2"/></svg>Focus</button>
-  <span class="pace" id="pace" role="status"></span>
   <div class="filt">
     <label class="f">Highlight Team<select id="team"></select></label>
     <button id="clearTeam" hidden>Show all</button>
@@ -404,8 +423,10 @@ body.mob .note{font-size:14px}
 </section>
 
 <section class="band" style="padding-top:0">
-  <h2>Schedule</h2>
-  <ol class="sched" id="sched"></ol>
+  <details class="fold" id="foldSched">
+    <summary><span class="st">Schedule</span><span class="ss" id="sumSched"></span></summary>
+    <ol class="sched" id="sched"></ol>
+  </details>
 </section>
 
 <section class="band" style="padding-top:0">
@@ -531,6 +552,7 @@ function update(){
   const d = S.date ? new Date(S.date+"T00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"}) : "";
   $("meta").textContent = [d, "8 players", `${hm(T.rows[0].a)} ${ap(T.rows[0].a)} start`, `ends ${hm(T.end)} ${ap(T.end)}`, "2 boards"].filter(Boolean).join("  ·  ");
   $("sumEvent").textContent = `${S.event.trim()||"Untitled"} · ${d||"no date"} · ${hm(T.rows[0].a)} ${ap(T.rows[0].a)} start · ${S.len} min matches · ${S.gap} min changeover · ${S.brk} min breaks`;
+  $("sumSched").textContent = `${hm(T.rows[0].a)}–${hm(T.end)} · ${T.rows.filter(r=>!r.brk).length} time slots · ${T.rows.filter(r=>r.brk).length} breaks`;
   $("sumTeam").textContent = S.names.map((n,i)=>`${i+1} ${pname(i+1)}`).join(" · ");
   let played = 0;
   for (let id=1; id<=14; id++){
@@ -711,8 +733,8 @@ function applyMob(){
 }
 S.fold ||= {};
 const anyScore = Object.values(S.s).some(m=>m.some(r=>r.some(v=>String(v??"").trim()!=="")));
-for (const id of ["foldEvent","foldTeam"]){
-  const el = $(id); el.open = S.fold[id] ?? !anyScore;
+for (const id of ["foldEvent","foldTeam","foldSched"]){
+  const el = $(id); el.open = S.fold[id] ?? (id==="foldSched" ? true : !anyScore);
   el.addEventListener("toggle", ()=>{ S.fold[id] = el.open; save(); draw(); });
 }
 $("mob").addEventListener("click", ()=>{ S.mob = !S.mob; save(); applyMob(); });
@@ -1118,10 +1140,10 @@ function pace(){
     const early = ids.filter(id => started(id) && T.out[id].a > now);
     if (overdue.length){
       const id = overdue[0], late = Math.round(now - T.out[id].b);
-      cls = "behind"; html = `<b>Behind schedule</b> · ${mname(id)} was due to finish at ${hm(T.out[id].b)} (${late<1?"under a minute":late+" min"} ago)`;
+      cls = "behind"; html = `<b>Behind schedule</b><span class="pd"> · ${mname(id)} was due to finish at ${hm(T.out[id].b)} (${late<1?"under a minute":late+" min"} ago)</span>`;
     } else if (early.length){
       const lead = Math.round(Math.max(...early.map(id=>T.out[id].a - now)));
-      cls = "ahead"; html = `<b>Ahead of schedule</b> · ${early.length} match${early.length>1?"es":""} started early (up to ${lead<1?"a minute":lead+" min"})`;
+      cls = "ahead"; html = `<b>Ahead of schedule</b><span class="pd"> · ${early.length} match${early.length>1?"es":""} started early (up to ${lead<1?"a minute":lead+" min"})</span>`;
     } else if (now < T.rows[0].a){ html = `Starts at ${hm(T.rows[0].a)} ${ap(T.rows[0].a)}`; }
     else { cls = "on"; html = "<b>On schedule</b>"; }
   }
@@ -1300,6 +1322,14 @@ addEventListener("resize", swipeAll);
 let swRaf = 0;
 const swRO = new ResizeObserver(()=>{ cancelAnimationFrame(swRaf); swRaf = requestAnimationFrame(swipeAll); }); document.querySelectorAll(".swipe").forEach(sc=>swRO.observe(sc));
 swipeAll();
+
+// ---- fixed header: keep its height in --hh so sticky lane headers and jumps sit below it
+{
+  const hdr = $("hdr");
+  const setH = ()=>document.documentElement.style.setProperty("--hh", hdr.offsetHeight + "px");
+  let hr = 0; new ResizeObserver(()=>{ cancelAnimationFrame(hr); hr = requestAnimationFrame(setH); }).observe(hdr); setH();
+  addEventListener("scroll", ()=>hdr.classList.toggle("stuck", scrollY > 4), {passive:true});
+}
 }
 </script>
 </body>
